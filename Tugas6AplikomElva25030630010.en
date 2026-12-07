@@ -1,0 +1,1867 @@
+﻿% * Kalkulus dengan EMT
+% 
+% ** Pendahuluan dan Uraian Materi (Teori)
+% Materi Kalkulus mencakup antara lain:
+% 
+% - Fungsi (fungsi aljabar, trigonometri, eksponensial, logaritma, komposisi fungsi, serta fungsi dua variabel),
+% - Limit Fungsi,
+% - Turunan Fungsi,
+% - Integral Tak Tentu,
+% - Integral Tentu dan Aplikasinya,
+% - Barisan dan Deret (kekonvergenan barisan dan deret).
+% 
+% EMT (bersama Maxima) dapat digunakan untuk melakukan semua perhitungan di dalam kalkulus, baik secara numerik maupun analitik (eksak).
+% 
+% ** Mendefinisikan Fungsi
+% 
+% Terdapat beberapa cara mendefinisikan fungsi pada EMT, yakni:
+% 
+% - Menggunakan format nama_fungsi := rumus fungsi (untuk fungsi numerik),
+% - Menggunakan format nama_fungsi &= rumus fungsi (untuk fungsi simbolik, namun dapat dihitung secara numerik),
+% - Menggunakan format nama_fungsi &&= rumus fungsi (untuk fungsi simbolik murni, tidak dapat dihitung langsung),
+% - Fungsi sebagai program EMT.
+% 
+% Setiap format harus diawali dengan perintah function (bukan sebagai ekspresi).
+% 
+% Berikut adalah beberapa contoh cara mendefinisikan fungsi:
+% 
+% latex: f(x)=2x^2+e^{\sin(x)}.
+>function f(x) := 2*x^2+exp(sin(x)) // fungsi numerik
+>f(0), f(1), f(pi)
+1
+4.31977682472
+20.7392088022
+% Penjelasan: Pada x=0 diperoleh 2(0)^2 + e^{\sin(0)} = 1; untuk x=1 dan x=\pi diperoleh nilai numerik desimal.
+>f(a) // tidak dapat dihitung nilainya karena fungsi ':=' hanya menerima nilai numerik
+1.12498683033
+% Silakan Anda plot kurva fungsi di atas!
+>aspect(1.5); plot2d("f(x)",-3,3):
+ %image% Tugas6AplikomElva25030630010-001.png
+% 
+% Berikutnya kita definisikan fungsi:
+% 
+% latex: g(x)=\frac{\sqrt{x^2-3x}}{x+1}.
+>function g(x) := sqrt(x^2-3*x)/(x+1)
+>g(3)
+0
+>g(0)
+0
+>g(1) // kompleks, tidak dapat dihitung oleh fungsi numerik real
+Floating point error!
+Error in sqrt
+Try "trace errors" to inspect local variables after errors.
+g:
+    useglobal; return sqrt(x^2-3*x)/(x+1) 
+Error in:
+g(1) // kompleks, tidak dapat dihitung oleh fungsi numerik rea ...
+    ^
+% Penjelasan: Domain real g(x) memenuhi x^2 - 3x \ge 0 (x \le 0 atau x \ge 3) dan x \ne -1. Pada x=1 nilai di dalam akar negatif sehingga memunculkan galat pada fungsi real.
+% Silakan Anda plot kurva fungsi di atas!
+>plot2d("g(x)",-5,0); plot2d("g(x)",3,8,>add):
+ %image% Tugas6AplikomElva25030630010-002.png
+>f(g(5)) // komposisi fungsi
+2.20920171961
+>g(f(5))
+0.950898070639
+>function h(x) := f(g(x)) // definisi komposisi fungsi 
+>h(5) // sama dengan f(g(5))
+2.20920171961
+% Penjelasan: Nilai komposisi f(g(5)) dan g(f(5)) berbeda karena komposisi fungsi tidak komutatif.
+% Silakan Anda plot kurva fungsi komposisi fungsi f dan g:
+% 
+% latex: h(x)=f(g(x))
+% 
+% dan
+% 
+% latex: u(x)=g(f(x))
+% 
+% bersama-sama kurva fungsi f dan g dalam satu bidang koordinat.
+>plot2d(["f(x)","h(x)"],-2,4,color=[blue,red]); plot2d("g(x)",3,5,>add,color=green):
+ %image% Tugas6AplikomElva25030630010-003.png
+>f(0:10) // nilai-nilai f(0), f(1), f(2), ..., f(10)
+[1,  4.31978,  10.4826,  19.1516,  32.4692,  50.3833,  72.7562,
+99.929,  130.69,  163.51,  200.58]
+>fmap(0:10) // sama dengan f(0:10), berlaku untuk semua fungsi
+[1,  4.31978,  10.4826,  19.1516,  32.4692,  50.3833,  72.7562,
+99.929,  130.69,  163.51,  200.58]
+>gmap(200:210)
+[0.987534,  0.987596,  0.987657,  0.987718,  0.987778,  0.987837,
+0.987896,  0.987954,  0.988012,  0.988069,  0.988126]
+% Misalkan kita akan mendefinisikan fungsi
+% 
+% latex: f(x) = \begin{cases} x^3 & x>0 \\ x^2 & x\le 0. \end{cases}
+% 
+% Fungsi tersebut tidak dapat didefinisikan sebagai fungsi numerik secara "inline" menggunakan
+% format :=, melainkan didefinisikan sebagai program. Perhatikan, kata "map" digunakan agar fungsi
+% dapat menerima vektor sebagai input, dan hasilnya berupa vektor. Jika tanpa kata "map" fungsinya
+% hanya dapat menerima input satu nilai.
+>
+>
+>
+>
+>
+>
+>
+>
+$  if x>0 then return x^3
+$else return x^2$  endif;
+$endfunction
+>
+1
+>
+Maxima said:
+incorrect syntax:  is not an infix operator
+
+ ^
+
+Try "trace errors" to inspect local variables after errors.
+f:
+    else return x^2$  endif;
+Error in map.
+Error in:
+f(-2) ...
+     ^
+>function map f(x) ...
+$  if x>0 then return x^3
+$  else return x^2
+$  endif;
+$endfunction
+>aspect(1.5); plot2d("f(x)",-5,5):
+ %image% Tugas6AplikomElva25030630010-004.png
+>f(-5:5)
+[25,  16,  9,  4,  1,  0,  1,  8,  27,  64,  125]
+>aspect(1.5); plot2d("f(x)",-5,5):
+ %image% Tugas6AplikomElva25030630010-005.png
+>function f(x) &= 2*E^x // fungsi simbolik
+
+                                    x
+                                 2 E
+
+>$f(a) // nilai fungsi secara simbolik
+ %image% Tugas6AplikomElva25030630010-006.png
+% // latex: 2\,e^{a}
+>f(E) // nilai fungsi berupa bilangan desimal
+30.308524483
+>$f(E),$float(%)
+ %image% Tugas6AplikomElva25030630010-007.png
+% // latex: 2\,e^{e}
+Space between commands expected!
+Found: $float(%) (character 36)
+You can disable this in the Options menu.
+Error in:
+ $f(E),$float(%) ...
+      ^
+>function g(x) &= 3*x+1
+
+                               1 + 3 x
+
+>function h(x) &= f(g(x)) // komposisi fungsi
+
+                                 1 + 3 x
+                              2 E
+
+>plot2d("h(x)",-1,1):
+ %image% Tugas6AplikomElva25030630010-008.png
+% 
+% * Latihan
+% 
+% Bukalah buku Kalkulus. Cari dan pilih beberapa (paling sedikit 5 fungsi berbeda
+% tipe/bentuk/jenis) fungsi dari buku tersebut, kemudian definisikan fungsi-fungsi tersebut dan
+% komposisinya di EMT pada baris-baris perintah berikut (jika perlu tambahkan lagi). Untuk setiap
+% fungsi, hitung beberapa nilainya, baik untuk satu nilai maupun vektor. Gambar grafik
+% fungsi-fungsi tersebut dan komposisi-komposisi 2 fungsi.
+% 
+% Juga, carilah fungsi beberapa (dua) variabel. Lakukan hal sama seperti di atas.
+>function p1(x) := x^3 - 4*x + 2; ...
+>function t1(x) := sin(2*x) + cos(x); ...
+>function e1(x) := 3*(2^(-x)); ...
+>function l1(x) := log(x^2 + 1); ...
+>function m1(x) := abs(2*x - 3);
+>p1(2), t1(pi/4), e1(-1), l1(0), m1(1)
+2
+1.70710678119
+6
+0
+1
+>p1(-2:2), l1(0:4), m1(0:4)
+[2,  5,  2,  -1,  2]
+[0,  0.693147,  1.60944,  2.30259,  2.83321]
+[3,  1,  1,  3,  5]
+>
+>function pt1(x) := p1(t1(x))
+>function le1(x) := l1(e1(x))
+>pt1(0:0.5:2), le1(0:3)
+[-1,  0.203838,  -0.752298,  1.16208,  5.07804]
+[2.30259,  1.17865,  0.446287,  0.131576]
+>
+>plot2d(["p1(x)","t1(x)","pt1(x)"],-2,2,color=[blue,green,red]):
+ %image% Tugas6AplikomElva25030630010-009.png
+>function z2(x,y) := x^2 - y^2 + sin(x*y);
+>z2(1,2), z2(0,0), z2(2,-1)
+-2.09070257317
+0
+2.09070257317
+>plot3d("z2(x,y)",-2,2,-2,2):
+ %image% Tugas6AplikomElva25030630010-010.png
+% 
+% * Menghitung Limit
+% 
+% ** Uraian Materi (Teori)
+% Perhitungan limit pada EMT dapat dilakukan dengan menggunakan fungsi Maxima, yakni "limit".
+% Fungsi "limit" dapat digunakan untuk menghitung limit fungsi dalam bentuk ekspresi maupun fungsi
+% yang sudah didefinisikan sebelumnya. Nilai limit dapat dihitung pada sebarang nilai atau pada tak
+% hingga (-inf, minf, dan inf). Limit kiri dan limit kanan juga dapat dihitung, dengan cara memberi
+% opsi "plus" atau "minus". Hasil limit dapat berupa nilai, "und" (tak definisi), "ind" (tak tentu
+% namun terbatas), "infinity" (kompleks tak hingga).
+% 
+% Perhatikan beberapa contoh berikut. Perhatikan cara menampilkan perhitungan secara lengkap, tidak
+% hanya menampilkan hasilnya saja.
+>$showev('limit(sqrt(x^2-3*x)/(x+1),x,inf))
+ %image% Tugas6AplikomElva25030630010-011.png
+% // latex: \lim_{x\rightarrow \infty }{\frac{\sqrt{-3\,x+x^2}}{1+x}}=1
+% Penjelasan: Saat x \to \infty, pembagian pembilang dan penyebut dengan x menghasilkan \frac{\sqrt{1-3/x}}{1+1/x} \to 1.
+>$limit((x^3-13*x^2+51*x-63)/(x^3-4*x^2-3*x+18),x,3)
+ %image% Tugas6AplikomElva25030630010-012.png
+% // latex: -\frac{4}{5}
+% * Turunan Fungsi
+% 
+% ** Uraian Materi (Teori)
+% Definisi turunan:
+% 
+% latex: f'(x) = \lim_{h\to 0} \frac{f(x+h)-f(x)}{h}
+% 
+% Berikut adalah contoh-contoh menentukan turunan fungsi dengan menggunakan definisi turunan
+% (limit).
+>$showev('limit(((x+h)^2-x^2)/h,h,0)) // turunan x^2
+ %image% Tugas6AplikomElva25030630010-013.png
+% // latex: \lim_{h\rightarrow 0}{\frac{-x^2+\left(h+x\right)^2}{h}}=2\,x
+>p &= expand((x+h)^2-x^2)|simplify; $p //pembilang dijabarkan dan disederhanakan
+ %image% Tugas6AplikomElva25030630010-014.png
+% // latex: h^2+2\,h\,x
+>q &=ratsimp(p/h); $q // ekspresi yang akan dihitung limitnya disederhanakan
+ %image% Tugas6AplikomElva25030630010-015.png
+% // latex: h+2\,x
+>$limit(q,h,0) // nilai limit sebagai turunan
+ %image% Tugas6AplikomElva25030630010-016.png
+% // latex: 2\,x
+>$showev('limit(((x+h)^n-x^n)/h,h,0)) // turunan x^n
+ %image% Tugas6AplikomElva25030630010-017.png
+% // latex: \lim_{h\rightarrow 0}{\frac{-x^{n}+\left(h+x\right)^{n}}{h}}=n\,x^{  -1+n}
+% Mengapa hasilnya seperti itu? Tuliskan atau tunjukkan bahwa hasil limit tersebut
+% benar, sehingga benar turunan fungsinya benar.  Tulis penjelasan Anda di komentar
+% ini.
+% 
+% Sebagai petunjuk, ekspansikan (x+h)^n dengan menggunakan teorema binomial.
+% Penjelasan: Menurut teorema binomial, (x+h)^n = x^n + n x^{n-1}h + \frac{n(n-1)}{2!}x^{n-2}h^2 + \dots + h^n. Mengurangkan x^n lalu membagi dengan h memberi n x^{n-1} + \frac{n(n-1)}{2}x^{n-2}h + \dots + h^{n-1}. Saat h \to 0, suku dengan pangkat h \ge 1 bernilai 0 sehingga tersisa n x^{n-1}.
+>$showev('limit((sin(x+h)-sin(x))/h,h,0)) // turunan sin(x)
+ %image% Tugas6AplikomElva25030630010-018.png
+% // latex: \lim_{h\rightarrow 0}{\frac{-\sin x+\sin \left(h+x\right)}{h}}=  \cos x
+% Mengapa hasilnya seperti itu? Tuliskan atau tunjukkan bahwa hasil limit tersebut
+% benar, sehingga benar turunan fungsinya benar.  Tulis penjelasan Anda di komentar
+% ini.
+% 
+% Sebagai petunjuk, ekspansikan sin(x+h) dengan menggunakan rumus jumlah dua sudut.
+% Penjelasan: Dengan \sin(x+h)=\sin x\cos h + \cos x\sin h, diperoleh \frac{\sin(x+h)-\sin x}{h} = \cos x\frac{\sin h}{h} - \sin x\frac{1-\cos h}{h} \to \cos x \cdot 1 - \sin x \cdot 0 = \cos x saat h \to 0.
+>$showev('limit((log(x+h)-log(x))/h,h,0)) // turunan log(x)
+ %image% Tugas6AplikomElva25030630010-019.png
+% // latex: \lim_{h\rightarrow 0}{\frac{-\log x+\log \left(h+x\right)}{h}}=  \frac{1}{x}
+% Mengapa hasilnya seperti itu? Tuliskan atau tunjukkan bahwa hasil limit tersebut
+% benar, sehingga benar turunan fungsinya benar.  Tulis penjelasan Anda di komentar
+% ini.
+% 
+% Sebagai petunjuk, gunakan sifat-sifat logaritma dan hasil limit pada bagian
+% sebelumnya di atas.
+% Penjelasan: \frac{\ln(x+h)-\ln x}{h} = \frac{1}{x}\ln\left[\left(1+\frac{h}{x}\right)^{x/h}\right] \to \frac{1}{x}\ln e = \frac{1}{x} saat h \to 0.
+>$showev('limit((1/(x+h)-1/x)/h,h,0)) // turunan 1/x
+ %image% Tugas6AplikomElva25030630010-020.png
+% // latex: \lim_{h\rightarrow 0}{\frac{-\frac{1}{x}+\frac{1}{h+x}}{h}}=-\frac{  1}{x^2}
+>$showev('limit((E^(x+h)-E^x)/h,h,0)) // turunan f(x)=e^x
+Answering "Is x an integer?" with "integer"
+Answering "Is x an integer?" with "integer"
+Answering "Is x an integer?" with "integer"
+Answering "Is x an integer?" with "integer"
+Answering "Is x an integer?" with "integer"
+Maxima is asking
+Acceptable answers are: yes, y, Y, no, n, N, unknown, uk
+Is x an integer?
+
+Use assume!
+Error in:
+ $showev('limit((E^(x+h)-E^x)/h,h,0)) // turunan f(x)=e^x ...
+                                     ^
+% Maxima bermasalah dengan limit:
+% 
+% latex: \lim_{h\to 0}\frac{e^{x+h}-e^x}{h}.
+% 
+% Oleh karena itu diperlukan trik khusus agar hasilnya benar.
+>$showev('limit((E^h-1)/h,h,0)) >$showev('factor(E^(x+h)-E^x))
+ %image% Tugas6AplikomElva25030630010-021.png
+% // latex: {\it factor}\left(-e^{x}+e^{h+x}\right)=\left(-1+e^{h}\right)\,e^{x  }
+>$showev('limit(factor((E^(x+h)-E^x)/h),h,0)) // turunan f(x)=e^x
+ %image% Tugas6AplikomElva25030630010-022.png
+% // latex: \left(\lim_{h\rightarrow 0}{\frac{-1+e^{h}}{h}}\right)\,e^{x}=e^{x}
+>function f(x) &= x^x
+
+                                   x
+                                  x
+
+>$showev('limit(f(x),x,0))
+ %image% Tugas6AplikomElva25030630010-023.png
+% // latex: \lim_{x\rightarrow 0}{x^{x}}=1
+% Silakan Anda gambar kurva
+% 
+% latex: y=x^x.
+>plot2d("x^x",0,2):
+ %image% Tugas6AplikomElva25030630010-024.png
+>$showev('limit((f(x+h)-f(x))/h,h,0)) // turunan f(x)=x^x
+ %image% Tugas6AplikomElva25030630010-025.png
+% // latex: \lim_{h\rightarrow 0}{\frac{-x^{x}+\left(h+x\right)^{h+x}}{h}}=  {\it infinity}
+% Di sini Maxima juga bermasalah terkait limit:
+% 
+% latex: \lim_{h\to 0} \frac{(x+h)^{x+h}-x^x}{h}.
+% 
+% Dalam hal ini diperlukan asumsi nilai x.
+>&assume(x>0); $showev('limit((f(x+h)-f(x))/h,h,0)) // turunan f(x)=x^x
+ %image% Tugas6AplikomElva25030630010-026.png
+% // latex: \lim_{h\rightarrow 0}{\frac{-x^{x}+\left(h+x\right)^{h+x}}{h}}=x^{x  }\,\left(1+\log x\right)
+% Mengapa hasilnya seperti itu? Tuliskan atau tunjukkan bahwa hasil limit tersebut benar, sehingga benar turunan fungsinya benar.
+% Tulis penjelasan Anda di komentar ini.
+% Penjelasan: Misalkan y = x^x (x>0), maka \ln y = x\ln x. Diferensiasi implisit memberi \frac{y'}{y} = \ln x + 1, sehingga y' = x^x(\ln x + 1).
+>&forget(x>0) // jangan lupa, lupakan asumsi untuk kembali ke semula
+
+                               [x > 0]
+
+>&forget(x<0)
+
+                               [x < 0]
+
+>&facts()
+
+        [t > 0, r > 0, 1 > r mabs(- t + sin(t)), g32342 >= 0]
+
+>$showev('limit((asin(x+h)-asin(x))/h,h,0)) // turunan arcsin(x)
+ %image% Tugas6AplikomElva25030630010-027.png
+% // latex: \lim_{h\rightarrow 0}{\frac{-\arcsin x+\arcsin \left(h+x\right)}{h}  }=\frac{1}{\sqrt{1-x^2}}
+% Mengapa hasilnya seperti itu? Tuliskan atau tunjukkan bahwa hasil limit tersebut benar, sehingga
+% benar turunan fungsinya benar. Tulis penjelasan Anda di komentar ini.
+% Penjelasan: Jika y=\arcsin x maka \sin y = x, sehingga \cos y\,\frac{dy}{dx} = 1 dan \frac{dy}{dx} = \frac{1}{\sqrt{1-x^2}}.
+>$showev('limit((tan(x+h)-tan(x))/h,h,0)) // turunan tan(x)
+ %image% Tugas6AplikomElva25030630010-028.png
+% // latex: \lim_{h\rightarrow 0}{\frac{-\tan x+\tan \left(h+x\right)}{h}}=  \frac{1}{\cos ^2x}
+% Mengapa hasilnya seperti itu? Tuliskan atau tunjukkan bahwa hasil limit tersebut benar, sehingga
+% benar turunan fungsinya benar. Tulis penjelasan Anda di komentar ini.
+% Penjelasan: Turunan dari \tan x adalah \sec^2 x = \frac{1}{\cos^2 x}.
+>function f(x) &= sinh(x) // definisikan f(x)=sinh(x)
+
+                               sinh(x)
+
+>function df(x) &= limit((f(x+h)-f(x))/h,h,0); $df(x) // df(x) = f'(x)
+ %image% Tugas6AplikomElva25030630010-029.png
+% // latex: \frac{e^ {- x }\,\left(1+e^{2\,x}\right)}{2}
+% Hasilnya adalah cosh(x), karena
+% 
+% latex: \frac{e^x+e^{-x}}{2}=\cosh(x).
+>plot2d(["f(x)","df(x)"],-pi,pi,color=[blue,red]):
+ %image% Tugas6AplikomElva25030630010-030.png
+>function f(x) &= sin(3*x^5+7)^2
+
+                               2        5
+                            sin (7 + 3 x )
+
+>diff(f,3), diffc(f,3)
+1198.32948904
+1198.72863721
+% Apakah perbedaan diff dan diffc?
+% Penjelasan: diff menggunakan selisih hingga real, sedangkan diffc menggunakan langkah kompleks yang lebih akurat terhadap galat pembulatan.
+>$showev('diff(f(x),x))
+ %image% Tugas6AplikomElva25030630010-031.png
+% // latex: \frac{d}{d\,x}\,\sin ^2\left(7+3\,x^5\right)=30\,x^4\,\cos \left(7+  3\,x^5\right)\,\sin \left(7+3\,x^5\right)
+>$% with x=3
+ %image% Tugas6AplikomElva25030630010-032.png
+% // latex: {\it \%at}\left(\frac{d}{d\,x}\,\sin ^2\left(7+3\,x^5\right) , x=3  \right)=2430\,\cos 736\,\sin 736
+>$float(%)
+ %image% Tugas6AplikomElva25030630010-033.png
+% // latex: {\it \%at}\left(\frac{d^{1.0}}{d\,x^{1.0}}\,\sin ^2\left(7.0+3.0\,x  ^5\right) , x=3.0\right)=1198.728637211748
+>plot2d(f,0,3.1):
+ %image% Tugas6AplikomElva25030630010-034.png
+>function f(x) &=5*cos(2*x)-2*x*sin(2*x) // mendifinisikan fungsi f
+
+                      5 cos(2 x) - 2 x sin(2 x)
+
+>function df(x) &=diff(f(x),x) // fd(x) = f'(x)
+
+                     - 4 x cos(2 x) - 12 sin(2 x)
+
+>$'f(1)=f(1), $float(f(1)), $'f(2)=f(2), $float(f(2)) // nilai f(1) dan f(2)
+ %image% Tugas6AplikomElva25030630010-035.png
+% // latex: -0.2410081230863468
+ %image% Tugas6AplikomElva25030630010-036.png
+ %image% Tugas6AplikomElva25030630010-037.png
+ %image% Tugas6AplikomElva25030630010-038.png
+> ...
+>xp=solve("df(x)",1,2,0) // solusi f'(x)=0 pada interval [1, 2]
+1.35822987384
+>df(xp), f(xp) // cek bahwa f'(xp)=0 dan nilai ekstrim di titik tersebut
+0
+-5.67530133759
+>plot2d(["f(x)","df(x)"],0,2*pi,color=[blue,red]): //grafik fungsi dan turunannya
+ %image% Tugas6AplikomElva25030630010-039.png
+% Perhatikan titik-titik "puncak" grafik y=f(x) dan nilai turunan pada saat grafik fungsinya mencapai titik "puncak" tersebut.
+% 
+% * Latihan
+% 
+% Bukalah buku Kalkulus. Cari dan pilih beberapa (paling sedikit 5 fungsi berbeda tipe/bentuk/jenis) fungsi dari buku tersebut,
+% kemudian definisikan di EMT pada baris-baris perintah berikut (jika perlu tambahkan lagi). Untuk setiap fungsi, tentukan turunannya
+% dengan menggunakan definisi turunan (limit), menggunakan perintah diff, dan secara manual (langkah demi langkah yang dihitung dengan
+% Maxima) seperti contoh-contoh di atas. Gambar grafik fungsi asli dan fungsi turunannya pada sumbu koordinat yang sama.
+>function u1(x) &= x^3 - 3*x^2 + 2
+
+                                   2    3
+                            2 - 3 x  + x
+
+>function u2(x) &= exp(-2*x)*sin(3*x)
+
+                            - 2 x
+                           E      sin(3 x)
+
+>function u3(x) &= log(x^2 + 1)
+
+                                      2
+                             log(1 + x )
+
+>function u4(x) &= sqrt(2*x + 5)
+
+                            sqrt(5 + 2 x)
+
+>function u5(x) &= atan(2*x)
+
+                              atan(2 x)
+
+>$showev('limit((u1(x+h)-u1(x))/h,h,0))
+ %image% Tugas6AplikomElva25030630010-040.png
+% // latex: \lim_{h\rightarrow 0}{\frac{3\,x^2-x^3-3\,\left(h+x\right)^2+\left(  h+x\right)^3}{h}}=-6\,x+3\,x^2
+>$showev('diff(u1(x),x))
+ %image% Tugas6AplikomElva25030630010-041.png
+% // latex: \frac{d}{d\,x}\,\left(2-3\,x^2+x^3\right)=-6\,x+3\,x^2
+>$showev('limit((u2(x+h)-u2(x))/h,h,0))
+ %image% Tugas6AplikomElva25030630010-042.png
+% // latex: \lim_{h\rightarrow 0}{\frac{-e^ {- 2\,x }\,\sin \left(3\,x\right)+e  ^ {- 2\,\left(h+x\right) }\,\sin \left(3\,\left(h+x\right)\right)}{h  }}=e^ {- 2\,x }\,\left(3\,\cos ^3x-9\,\cos x\,\sin ^2x-2\,\sin   \left(3\,x\right)\right)
+>$showev('diff(u2(x),x))
+ %image% Tugas6AplikomElva25030630010-043.png
+% // latex: \frac{d}{d\,x}\,\left(e^ {- 2\,x }\,\sin \left(3\,x\right)\right)=3  \,e^ {- 2\,x }\,\cos \left(3\,x\right)-2\,e^ {- 2\,x }\,\sin \left(3  \,x\right)
+>$showev('limit((u3(x+h)-u3(x))/h,h,0))
+ %image% Tugas6AplikomElva25030630010-044.png
+% // latex: \lim_{h\rightarrow 0}{\frac{-\log \left(1+x^2\right)+\log \left(1+  \left(h+x\right)^2\right)}{h}}=\frac{2\,x}{1+x^2}
+>$showev('diff(u3(x),x))
+ %image% Tugas6AplikomElva25030630010-045.png
+% // latex: \frac{d}{d\,x}\,\log \left(1+x^2\right)=\frac{2\,x}{1+x^2}
+>$showev('limit((u4(x+h)-u4(x))/h,h,0))
+ %image% Tugas6AplikomElva25030630010-046.png
+% // latex: \lim_{h\rightarrow 0}{\frac{-\sqrt{5+2\,x}+\sqrt{5+2\,\left(h+x  \right)}}{h}}=\frac{1}{\sqrt{5+2\,x}}
+>$showev('diff(u4(x),x))
+ %image% Tugas6AplikomElva25030630010-047.png
+% // latex: \frac{d}{d\,x}\,\sqrt{5+2\,x}=\frac{1}{\sqrt{5+2\,x}}
+>$showev('limit((u5(x+h)-u5(x))/h,h,0))
+ %image% Tugas6AplikomElva25030630010-048.png
+% // latex: \lim_{h\rightarrow 0}{\frac{-\arctan \left(2\,x\right)+\arctan   \left(2\,\left(h+x\right)\right)}{h}}=\frac{2}{1+4\,x^2}
+>$showev('diff(u5(x),x))
+ %image% Tugas6AplikomElva25030630010-049.png
+% // latex: \frac{d}{d\,x}\,\arctan \left(2\,x\right)=\frac{2}{1+4\,x^2}
+>plot2d(["u1(x)",&diff(u1(x),x)],-2,4,color=[blue,red]):
+ %image% Tugas6AplikomElva25030630010-050.png
+>plot2d(["u2(x)",&diff(u2(x),x)],0,3,color=[blue,red]):
+ %image% Tugas6AplikomElva25030630010-051.png
+% * Integral
+% 
+% ** Uraian Materi (Teori)
+% EMT dapat digunakan untuk menghitung integral, baik integral tak tentu maupun
+% integral tentu. Untuk integral tak tentu (simbolik) sudah tentu EMT menggunakan
+% Maxima, sedangkan untuk perhitungan integral tentu EMT sudah menyediakan beberapa
+% fungsi yang mengimplementasikan algoritma kuadratur (perhitungan integral tentu
+% menggunakan metode numerik).
+% 
+% Pada notebook ini akan ditunjukkan perhitungan integral tentu dengan menggunakan
+% Teorema Dasar Kalkulus:
+% 
+% latex: \int_a^b f(x)\ dx = F(b)-F(a), \quad \text{ dengan  } F'(x) = f(x).
+% 
+% Fungsi untuk menentukan integral adalah integrate. Fungsi ini dapat digunakan untuk
+% menentukan, baik integral tentu maupun tak tentu (jika fungsinya memiliki
+% antiderivatif). Untuk perhitungan integral tentu fungsi integrate menggunakan metode
+% numerik (kecuali fungsinya tidak integrabel, kita tidak akan menggunakan metode ini).
+>$showev('integrate(x^n,x))
+Answering "Is n equal to -1?" with "no"
+ %image% Tugas6AplikomElva25030630010-052.png
+% // latex: \int {x^{n}}{\;dx}=\frac{x^{1+n}}{1+n}
+>$showev('integrate(1/(1+x),x))
+ %image% Tugas6AplikomElva25030630010-053.png
+% // latex: \int {\frac{1}{1+x}}{\;dx}=\log \left(1+x\right)
+>$showev('integrate(1/(1+x^2),x))
+ %image% Tugas6AplikomElva25030630010-054.png
+% // latex: \int {\frac{1}{1+x^2}}{\;dx}=\arctan x
+>$showev('integrate(1/sqrt(1-x^2),x))
+ %image% Tugas6AplikomElva25030630010-055.png
+% // latex: \int {\frac{1}{\sqrt{1-x^2}}}{\;dx}=\arcsin x
+>$showev('integrate(sin(x),x,0,pi))
+ %image% Tugas6AplikomElva25030630010-056.png
+% // latex: \int_{0}^{\pi}{\sin x\;dx}=2
+>plot2d("sin(x)",0,2*pi):
+ %image% Tugas6AplikomElva25030630010-057.png
+>$showev('integrate(sin(x),x,a,b))
+ %image% Tugas6AplikomElva25030630010-058.png
+% // latex: \int_{a}^{b}{\sin x\;dx}=\cos a-\cos b
+>$showev('integrate(x^n,x,a,b))
+Answering "Is n positive, negative or zero?" with "positive"
+ %image% Tugas6AplikomElva25030630010-059.png
+% // latex: \int_{a}^{b}{x^{n}\;dx}=-\frac{a^{1+n}}{1+n}+\frac{b^{1+n}}{1+n}
+>$showev('integrate(x^2*sqrt(2*x+1),x))
+ %image% Tugas6AplikomElva25030630010-060.png
+% // latex: \int {x^2\,\sqrt{1+2\,x}}{\;dx}=\frac{\left(1+2\,x\right)^{\frac{3  }{2}}}{12}-\frac{\left(1+2\,x\right)^{\frac{5}{2}}}{10}+\frac{\left(  1+2\,x\right)^{\frac{7}{2}}}{28}
+>$showev('integrate(x^2*sqrt(2*x+1),x,0,2))
+ %image% Tugas6AplikomElva25030630010-061.png
+% // latex: \int_{0}^{2}{x^2\,\sqrt{1+2\,x}\;dx}=-\frac{2}{105}+\frac{2\,5^{  \frac{5}{2}}}{21}
+>$ratsimp(%)
+ %image% Tugas6AplikomElva25030630010-062.png
+% // latex: \int_{0}^{2}{x^2\,\sqrt{1+2\,x}\;dx}=\frac{-2+2\,5^{\frac{7}{2}}}{  105}
+>$showev('integrate((sin(sqrt(x)+a)*E^sqrt(x))/sqrt(x),x,0,pi^2))
+ %image% Tugas6AplikomElva25030630010-063.png
+% // latex: \int_{0}^{\pi^2}{\frac{\sin \left(a+\sqrt{x}\right)\,e^{\sqrt{x}}}{  \sqrt{x}}\;dx}=\left(1+e^{\pi}\right)\,\cos a+\left(-1-e^{\pi}  \right)\,\sin a
+>$factor(%)
+ %image% Tugas6AplikomElva25030630010-064.png
+% // latex: \int_{0}^{\pi^2}{\frac{\sin \left(a+\sqrt{x}\right)\,e^{\sqrt{x}}}{  \sqrt{x}}\;dx}=\left(-1-e^{\pi}\right)\,\left(-\cos a+\sin a\right)
+>function map f(x) &= E^(-x^2)
+
+                                    2
+                                 - x
+                                E
+
+>$showev('integrate(f(x),x))
+ %image% Tugas6AplikomElva25030630010-065.png
+% // latex: \int {e^ {- x^2 }}{\;dx}=\frac{\sqrt{\pi}\,\mathrm{erf}\left(x  \right)}{2}
+% Fungsi f tidak memiliki antiturunan, integralnya masih memuat integral lain.
+% 
+% latex: erf(x) = \int \frac{e^{-x^2}}{\sqrt{\pi}} \ dx.
+% 
+% Kita tidak dapat menggunakan teorema Dasar kalkulus untuk menghitung integral tentu fungsi tersebut jika semua batasnya berhingga.
+% Dalam hal ini dapat digunakan metode numerik (rumus kuadratur).
+% 
+% Misalkan kita akan menghitung:
+% 
+% maxima: 'integrate(f(x),x,0,pi)
+>x=0:0.1:pi-0.1; plot2d(x,f(x+0.1),>bar); plot2d("f(x)",0,pi,>add):
+ %image% Tugas6AplikomElva25030630010-066.png
+% Integral tentu
+% 
+% maxima: 'integrate(f(x),x,0,pi)
+% 
+% dapat dihampiri dengan jumlah luas persegi-persegi panjang di bawah kurva y=f(x)
+% tersebut. Langkah-langkahnya adalah sebagai berikut.
+>t &= makelist(a,a,0,pi-0.1,0.1); // t sebagai list untuk menyimpan nilai-nilai x
+>fx &= makelist(f(t[i]+0.1),i,1,length(t)); // simpan nilai-nilai f(x)
+>// jangan menggunakan x sebagai list, kecuali Anda pakar Maxima!
+% Hasilnya adalah:
+% 
+% maxima: 'integrate(f(x),x,0,pi) = 0.1*sum(fx[i],i,1,length(fx))
+>0.1*sum(f(x+0.1)) // cek langsung dengan perhitungan numerik EMT
+0.836219610253
+% Untuk mendapatkan nilai integral tentu yang mendekati nilai sebenarnya, lebar
+% sub-intervalnya dapat diperkecil lagi, sehingga daerah di bawah kurva tertutup
+% semuanya, misalnya dapat digunakan lebar subinterval 0.001. (Silakan dicoba!)
+% 
+% Meskipun Maxima tidak dapat menghitung integral tentu fungsi tersebut untuk
+% batas-batas yang berhingga, namun integral tersebut dapat dihitung secara eksak jika
+% batas-batasnya tak hingga. Ini adalah salah satu keajaiban di dalam matematika, yang
+% terbatas tidak dapat dihitung secara eksak, namun yang tak hingga malah dapat
+% dihitung secara eksak.
+>$showev('integrate(f(x),x,0,inf))
+ %image% Tugas6AplikomElva25030630010-067.png
+% // latex: \int_{0}^{\infty }{e^ {- x^2 }\;dx}=\frac{\sqrt{\pi}}{2}
+% Tunjukkan kebenaran hasil di atas!
+% Penjelasan: Melalui koordinat kutub pada integral ganda (\int_0^\infty e^{-x^2}dx)^2 = \int_0^{\pi/2}\int_0^\infty e^{-r^2}r\,dr\,d\theta = \frac{\pi}{4}, diperoleh \int_0^\infty e^{-x^2}dx = \frac{\sqrt{\pi}}{2}.
+>function f(x) &= x^x
+
+                                   x
+                                  x
+
+>$showev('integrate(f(x),x,0,1))
+ %image% Tugas6AplikomElva25030630010-068.png
+% // latex: \int_{0}^{1}{x^{x}\;dx}=\int_{0}^{1}{x^{x}\;dx}
+>x=0:0.01:1-0.01; plot2d(x,f(x+0.01),>bar); plot2d("f(x)",0,1,>add):
+ %image% Tugas6AplikomElva25030630010-069.png
+% Maxima gagal menghitung integral tentu tersebut secara langsung menggunakan perintah
+% integrate. Berikut kita lakukan seperti contoh sebelumnya untuk mendapat hasil atau
+% pendekatan nilai integral tentu tersebut.
+>t &= makelist(a,a,0,1-0.01,0.01);
+>fx &= makelist(f(t[i]+0.01),i,1,length(t));
+% maxima: 'integrate(f(x),x,0,1) = 0.01*sum(fx[i],i,1,length(fx))
+>0.01*sum(f(x+0.01))
+0.783493587903
+% Apakah hasil tersebut cukup baik? perhatikan gambarnya.
+>function f(x) &= sin(3*x^5+7)^2
+
+                               2        5
+                            sin (7 + 3 x )
+
+>integrate(f,0,1)
+0.542581176074
+>&showev('integrate(f(x),x,0,1))
+
+         1                           1              pi
+        /                      gamma(-) sin(14) sin(--)
+        [     2        5             5              10
+        I  sin (7 + 3 x ) dx = ------------------------
+        ]                                  1/5
+        /                              10 6
+         0
+                4/5                    1
+ - (- 60 + ((- 6    I gamma_incomplete(-, - 6 I)
+                                       5
+    4/5                    1
+ + 6    I gamma_incomplete(-, 6 I)) cos(14)
+                           5
+     4/5                  1            4/5                  1
+ + (6    gamma_incomplete(-, - 6 I) + 6    gamma_incomplete(-, 6 I))
+                          5                                 5
+              pi
+ sin(14)) sin(--))/120
+              10
+
+>&float(%)
+
+         1.0
+        /
+        [       2            5
+        I    sin (7.0 + 3.0 x ) dx = 
+        ]
+        /
+         0.0
+0.09820784258795788 - 0.008333333333333333
+ (- 60.0 + 0.3090169943749474 (0.9906073556948704
+ (4.192962712629476 gamma__incomplete(0.2, - 6.0 I)
+ + 4.192962712629476 gamma__incomplete(0.2, 6.0 I))
+ + 0.1367372182078336 (- 4.192962712629476 I
+ gamma__incomplete(0.2, - 6.0 I) + 4.192962712629476 I
+ gamma__incomplete(0.2, 6.0 I))))
+
+>$showev('integrate(x*exp(-x),x,0,1)) // Integral tentu (eksak)
+ %image% Tugas6AplikomElva25030630010-070.png
+% // latex: \int_{0}^{1}{x\,e^ {- x }\;dx}=1-2\,e^ {- 1 }
+% * Aplikasi Integral Tentu
+>plot2d("x^3-x",-0.1,1.1); plot2d("-x^2",>add);  ...
+>b=solve("x^3-x+x^2",0.5); x=linspace(0,b,200); xi=flipx(x); ...
+>plot2d(x|xi,x^3-x|-xi^2,>filled,style="|",fillcolor=1,>add): // Plot daerah antara 2 kurva
+ %image% Tugas6AplikomElva25030630010-071.png
+>a=solve("x^3-x+x^2",0), b=solve("x^3-x+x^2",1) // absis titik-titik potong kedua kurva
+0
+0.61803398875
+>integrate("(-x^2)-(x^3-x)",a,b) // luas daerah yang diarsir
+0.0758191713542
+% Hasil tersebut akan kita bandingkan dengan perhitungan secara analitik.
+>a &= solve((-x^2)-(x^3-x),x); $a // menentukan absis titik potong kedua kurva secara eksak
+ %image% Tugas6AplikomElva25030630010-072.png
+% // latex: \left[ x=\frac{-1-\sqrt{5}}{2} , x=\frac{-1+\sqrt{5}}{2} , x=0   \right] 
+>$showev('integrate(-x^2-x^3+x,x,0,(sqrt(5)-1)/2)) // Nilai integral secara eksak
+ %image% Tugas6AplikomElva25030630010-073.png
+% // latex: \int_{0}^{\frac{-1+\sqrt{5}}{2}}{x-x^2-x^3\;dx}=\frac{13-5^{\frac{3  }{2}}}{24}
+>$float(%)
+ %image% Tugas6AplikomElva25030630010-074.png
+% // latex: \int_{0.0}^{0.6180339887498949}{x-1.0\,x^2-1.0\,x^3\;dx}=  0.07581917135421037
+% 
+% ** Panjang Kurva
+% 
+% Hitunglah panjang kurva berikut ini dan luas daerah di dalam kurva tersebut.
+% 
+% latex: \gamma(t) = (r(t) \cos(t), r(t) \sin(t))
+% 
+% dengan
+% 
+% latex: r(t) = 1 + \dfrac{\sin(3t)}{2},\quad 0\le t\le 2\pi.
+>t=linspace(0,2pi,1000); r=1+sin(3*t)/2; x=r*cos(t); y=r*sin(t); ...
+>plot2d(x,y,>filled,fillcolor=red,style="/",r=1.5): // Kita gambar kurvanya terlebih dahulu
+ %image% Tugas6AplikomElva25030630010-075.png
+>function r(t) &= 1+sin(3*t)/2; $'r(t)=r(t)
+ %image% Tugas6AplikomElva25030630010-076.png
+% // latex: r\left(\left[ 0 , 0.01 , 0.02 , 0.03 , 0.04 , 0.05 , 0.06 , 0.07 ,   0.08 , 0.09 , 0.1 , 0.11 , 0.12 , 0.13 , 0.14 , 0.15 , 0.16 , 0.17   , 0.18 , 0.19 , 0.2 , 0.21 , 0.2200000000000001 ,   0.2300000000000001 , 0.2400000000000001 , 0.2500000000000001 ,   0.2600000000000001 , 0.2700000000000001 , 0.2800000000000001 ,   0.2900000000000001 , 0.3000000000000001 , 0.3100000000000001 ,   0.3200000000000001 , 0.3300000000000001 , 0.3400000000000001 ,   0.3500000000000001 , 0.3600000000000002 , 0.3700000000000002 ,   0.3800000000000002 , 0.3900000000000002 , 0.4000000000000002 ,   0.4100000000000002 , 0.4200000000000002 , 0.4300000000000002 ,   0.4400000000000002 , 0.4500000000000002 , 0.4600000000000002 ,   0.4700000000000003 , 0.4800000000000003 , 0.4900000000000003 ,   0.5000000000000002 , 0.5100000000000002 , 0.5200000000000002 ,   0.5300000000000002 , 0.5400000000000003 , 0.5500000000000003 ,   0.5600000000000003 , 0.5700000000000003 , 0.5800000000000003 ,   0.5900000000000003 , 0.6000000000000003 , 0.6100000000000003 ,   0.6200000000000003 , 0.6300000000000003 , 0.6400000000000003 ,   0.6500000000000004 , 0.6600000000000004 , 0.6700000000000004 ,   0.6800000000000004 , 0.6900000000000004 , 0.7000000000000004 ,   0.7100000000000004 , 0.7200000000000004 , 0.7300000000000004 ,   0.7400000000000004 , 0.7500000000000004 , 0.7600000000000005 ,   0.7700000000000005 , 0.7800000000000005 , 0.7900000000000005 ,   0.8000000000000005 , 0.8100000000000005 , 0.8200000000000005 ,   0.8300000000000005 , 0.8400000000000005 , 0.8500000000000005 ,   0.8600000000000005 , 0.8700000000000006 , 0.8800000000000006 ,   0.8900000000000006 , 0.9000000000000006 , 0.9100000000000006 ,   0.9200000000000006 , 0.9300000000000006 , 0.9400000000000006 ,   0.9500000000000006 , 0.9600000000000006 , 0.9700000000000006 ,   0.9800000000000006 , 0.9900000000000007 \right] \right)=\left[ 1 ,   1.014997750101248 , 1.029982003239722 , 1.044939274599006 ,   1.05985610364446 , 1.0747190662368 , 1.089514786712912 ,   1.10422994992305 , 1.118851313213567 , 1.133365718344415 ,   1.14776010333067 , 1.162021514197434 , 1.176137116637545 ,   1.190094207561581 , 1.203880226529785 , 1.217482767055615 ,   1.230889587770742 , 1.244088623441454 , 1.257067995826556 ,   1.269816024366985 , 1.282321236697518 , 1.294572378971135 ,   1.306558425986717 , 1.318268591110984 , 1.329692335985737 ,   1.340819380011667 , 1.351639709600205 , 1.362143587185071 ,   1.37232155998543 , 1.382164468512753 , 1.391663454813742 ,   1.400809970441889 , 1.409595784150499 , 1.41801298930026 ,   1.426054010974682 , 1.433711612797009 , 1.440978903442474 ,   1.447849342840024 , 1.454316748057942 , 1.460375298868068 ,   1.466019542983613 , 1.471244400965849 , 1.476045170795258 ,   1.480417532103036 , 1.484357550059133 , 1.48786167891333 ,   1.49092676518618 , 1.493550050506925 , 1.495729174095843 ,   1.49746217488879 , 1.498747493302027 , 1.499583972635738 ,   1.499970860114983 , 1.499907807567145 , 1.499394871735262 ,   1.498432514226959 , 1.497021601099038 , 1.495163402078079 ,   1.492859589417777 , 1.490112236394023 , 1.486923815439098 ,   1.483297195916649 , 1.479235641539457 , 1.474742807432315 ,   1.469822736842662 , 1.464479857501934 , 1.458718977640905 ,   1.4525452816626 , 1.44596432547669 , 1.438982031499539 ,   1.431604683324436 , 1.423838920066784 , 1.415691730389341 ,   1.407170446212898 , 1.398282736118043 , 1.38903659844396 ,   1.379440354090461 , 1.369502639029735 , 1.359232396534563 ,   1.348638869129968 , 1.337731590275575 , 1.326520375786132 ,   1.315015314997945 , 1.303226761689157 , 1.29116532476204 ,   1.278841858695708 , 1.26626745377781 , 1.253453426124026 ,   1.240411307494323 , 1.227152834915152 , 1.213689940116914 ,   1.200034738796209 , 1.186199519712527 , 1.172196733629194 ,   1.158038982108526 , 1.143739006171271 , 1.129309674830555 ,   1.114763973510631 , 1.100114992360884 , 1.085375914475572 \right] 
+>function fx(t) &= r(t)*cos(t); $'fx(t)=fx(t)
+ %image% Tugas6AplikomElva25030630010-077.png
+% // latex: {\it fx}\left(\left[ 0 , 0.01 , 0.02 , 0.03 , 0.04 , 0.05 , 0.06 ,   0.07 , 0.08 , 0.09 , 0.1 , 0.11 , 0.12 , 0.13 , 0.14 , 0.15 , 0.16   , 0.17 , 0.18 , 0.19 , 0.2 , 0.21 , 0.2200000000000001 ,   0.2300000000000001 , 0.2400000000000001 , 0.2500000000000001 ,   0.2600000000000001 , 0.2700000000000001 , 0.2800000000000001 ,   0.2900000000000001 , 0.3000000000000001 , 0.3100000000000001 ,   0.3200000000000001 , 0.3300000000000001 , 0.3400000000000001 ,   0.3500000000000001 , 0.3600000000000002 , 0.3700000000000002 ,   0.3800000000000002 , 0.3900000000000002 , 0.4000000000000002 ,   0.4100000000000002 , 0.4200000000000002 , 0.4300000000000002 ,   0.4400000000000002 , 0.4500000000000002 , 0.4600000000000002 ,   0.4700000000000003 , 0.4800000000000003 , 0.4900000000000003 ,   0.5000000000000002 , 0.5100000000000002 , 0.5200000000000002 ,   0.5300000000000002 , 0.5400000000000003 , 0.5500000000000003 ,   0.5600000000000003 , 0.5700000000000003 , 0.5800000000000003 ,   0.5900000000000003 , 0.6000000000000003 , 0.6100000000000003 ,   0.6200000000000003 , 0.6300000000000003 , 0.6400000000000003 ,   0.6500000000000004 , 0.6600000000000004 , 0.6700000000000004 ,   0.6800000000000004 , 0.6900000000000004 , 0.7000000000000004 ,   0.7100000000000004 , 0.7200000000000004 , 0.7300000000000004 ,   0.7400000000000004 , 0.7500000000000004 , 0.7600000000000005 ,   0.7700000000000005 , 0.7800000000000005 , 0.7900000000000005 ,   0.8000000000000005 , 0.8100000000000005 , 0.8200000000000005 ,   0.8300000000000005 , 0.8400000000000005 , 0.8500000000000005 ,   0.8600000000000005 , 0.8700000000000006 , 0.8800000000000006 ,   0.8900000000000006 , 0.9000000000000006 , 0.9100000000000006 ,   0.9200000000000006 , 0.9300000000000006 , 0.9400000000000006 ,   0.9500000000000006 , 0.9600000000000006 , 0.9700000000000006 ,   0.9800000000000006 , 0.9900000000000007 \right] \right)=\left[ 1 ,   1.014947000636657 , 1.029776013705529 , 1.044469087191079 ,   1.059008331806833 , 1.073375947255439 , 1.087554248364218 ,   1.101525691055367 , 1.11527289811021 , 1.128778684687222 ,   1.142026083553954 , 1.154998369993414 , 1.16767908634602 ,   1.180052066148761 , 1.192101457833886 , 1.203811747950136 ,   1.215167783870255 , 1.226154795949382 , 1.236758419099762 ,   1.246964713748154 , 1.256760186143285 , 1.266131807981756 ,   1.275067035321848 , 1.283553826755846 , 1.29158066081265 ,   1.29913655256367 , 1.306211069406282 , 1.312794346000405 ,   1.318877098335118 , 1.324450636903608 , 1.329506878966172 ,   1.334038359882425 , 1.338038243495345 , 1.341500331551311 ,   1.344419072141793 , 1.346789567153917 , 1.348607578718725 ,   1.349869534647481 , 1.350572532848044 , 1.350714344714907 ,   1.350293417488142 , 1.349308875578123 , 1.347760520854542 ,   1.345648831899879 , 1.342974962229111 , 1.339740737479097 ,   1.335948651572729 , 1.331601861864506 , 1.326704183275865 ,   1.321260081430156 , 1.315274664798767 , 1.308753675871437 ,   1.301703481365363 , 1.294131061489226 , 1.286043998279732 ,   1.277450463029762 , 1.268359202828647 , 1.25877952623647 ,   1.248721288115691 , 1.238194873644713 , 1.227211181539273 ,   1.215781606508839 , 1.203918020976346 , 1.191632756090801 ,   1.17893858206338 , 1.165848687858719 , 1.152376660274093 ,   1.138536462440146 , 1.124342411777761 , 1.10980915744646 ,   1.094951657320579 , 1.079785154530145 , 1.064325153604093 ,   1.04858739625406 , 1.032587836837555 , 1.0163426175398 ,   0.999868043313951 , 0.9831805566197906 , 0.9662967120012925 ,   0.9492331505436565 , 0.932006574250646 , 0.9146337203831 ,   0.897131335799599 , 0.8795161513401855 , 0.8618048562939812 ,   0.8440140729913906 , 0.8261603315613344 , 0.8082600448937051 ,   0.7903294838468643 , 0.7723847527396025 , 0.754441765166499 ,   0.7365162201750889 , 0.7186235788426429 , 0.7007790412897039 ,   0.6829975241668103 , 0.6652936386500562 , 0.6476816689803099 ,   0.6301755515800127 , 0.6127888547805567 , 0.595534759192214 \right] 
+>function fy(t) &= r(t)*sin(t); $'fy(t)=fy(t)
+ %image% Tugas6AplikomElva25030630010-078.png
+% // latex: {\it fy}\left(\left[ 0 , 0.01 , 0.02 , 0.03 , 0.04 , 0.05 , 0.06 ,   0.07 , 0.08 , 0.09 , 0.1 , 0.11 , 0.12 , 0.13 , 0.14 , 0.15 , 0.16   , 0.17 , 0.18 , 0.19 , 0.2 , 0.21 , 0.2200000000000001 ,   0.2300000000000001 , 0.2400000000000001 , 0.2500000000000001 ,   0.2600000000000001 , 0.2700000000000001 , 0.2800000000000001 ,   0.2900000000000001 , 0.3000000000000001 , 0.3100000000000001 ,   0.3200000000000001 , 0.3300000000000001 , 0.3400000000000001 ,   0.3500000000000001 , 0.3600000000000002 , 0.3700000000000002 ,   0.3800000000000002 , 0.3900000000000002 , 0.4000000000000002 ,   0.4100000000000002 , 0.4200000000000002 , 0.4300000000000002 ,   0.4400000000000002 , 0.4500000000000002 , 0.4600000000000002 ,   0.4700000000000003 , 0.4800000000000003 , 0.4900000000000003 ,   0.5000000000000002 , 0.5100000000000002 , 0.5200000000000002 ,   0.5300000000000002 , 0.5400000000000003 , 0.5500000000000003 ,   0.5600000000000003 , 0.5700000000000003 , 0.5800000000000003 ,   0.5900000000000003 , 0.6000000000000003 , 0.6100000000000003 ,   0.6200000000000003 , 0.6300000000000003 , 0.6400000000000003 ,   0.6500000000000004 , 0.6600000000000004 , 0.6700000000000004 ,   0.6800000000000004 , 0.6900000000000004 , 0.7000000000000004 ,   0.7100000000000004 , 0.7200000000000004 , 0.7300000000000004 ,   0.7400000000000004 , 0.7500000000000004 , 0.7600000000000005 ,   0.7700000000000005 , 0.7800000000000005 , 0.7900000000000005 ,   0.8000000000000005 , 0.8100000000000005 , 0.8200000000000005 ,   0.8300000000000005 , 0.8400000000000005 , 0.8500000000000005 ,   0.8600000000000005 , 0.8700000000000006 , 0.8800000000000006 ,   0.8900000000000006 , 0.9000000000000006 , 0.9100000000000006 ,   0.9200000000000006 , 0.9300000000000006 , 0.9400000000000006 ,   0.9500000000000006 , 0.9600000000000006 , 0.9700000000000006 ,   0.9800000000000006 , 0.9900000000000007 \right] \right)=\left[ 0 ,   0.01014980833556662 , 0.02059826678292271 , 0.03134347622283015 ,   0.04238293991838228 , 0.05371356612987439 , 0.06533167172990376 ,   0.07723298681299934 , 0.08941266029246918 , 0.1018652664755576 ,   0.1145848126064173 , 0.1275647473648353 , 0.1407979703071057 ,   0.1542768422339107 , 0.1679931964685752 , 0.1819383510275811 ,   0.1961031216637831 , 0.2104778357613507 , 0.2250523470600841 ,   0.2398160511854019 , 0.2547579019589912 , 0.2698664284638497 ,   0.2851297528362152 , 0.3005356087557041 , 0.3160713606038417 ,   0.3317240232600813 , 0.3474802825033731 , 0.3633265159863522 ,   0.3792488147482899 , 0.3952330052320643 , 0.411264671769591 ,   0.4273291794993832 , 0.4434116976792021 , 0.4594972233561165 ,   0.4755706053556919 , 0.4916165685515136 , 0.5076197383757777 ,   0.5235646655312819 , 0.5394358508648145 , 0.5552177703616642 ,   0.5708949002207642 , 0.5864517419698421 , 0.6018728475798654 ,   0.6171428445380648 , 0.6322464608388652 , 0.6471685498521687 ,   0.6618941150286309 , 0.6764083344018014 , 0.6906965848473219 ,   0.704744466059751 , 0.7185378242080237 , 0.7320627752310482 ,   0.7453057277355214 , 0.7582534054586558 , 0.7708928692592016 ,   0.7832115386008901 , 0.7951972124932317 , 0.8068380898554457 ,   0.8181227892702304 , 0.8290403680950348 , 0.8395803408995157 ,   0.8497326971989371 , 0.8594879184543822 , 0.8688369943118147 ,   0.877771438053233 , 0.8862833012344233 , 0.894365187485098 ,   0.9020102654485477 , 0.9092122808393135 , 0.91596556759876 ,   0.9222650581299157 , 0.9281062925943645 , 0.9334854272555032 ,   0.9383992418539865 , 0.9428451460027243 , 0.9468211845903713 ,   0.9503260421838114 , 0.9533590464217597 , 0.9559201703932094 ,   0.9580100339960551 , 0.9596299042728891 , 0.9607816947225576 ,   0.9614679635877484 , 0.9616919111204768 , 0.9614573758289937 ,   0.9607688297112769 , 0.9596313724818526 , 0.9580507248003547 ,   0.9560332205117796 , 0.9535857979100135 , 0.950715990037748 ,   0.9474319140374602 , 0.9437422595696462 , 0.9396562763159917 ,   0.9351837605866338 , 0.9303350410521015 , 0.9251209636219332 ,   0.9195528754933222 , 0.9136426083945087 , 0.9074024610488752   \right] 
+>&kill(t)
+
+                                 done
+
+>function ds(t) &= trigreduce(radcan(sqrt(diff(fx(t),t)^2+diff(fy(t),t)^2)))
+
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+>$'ds(t)=ds(t)
+ %image% Tugas6AplikomElva25030630010-079.png
+% // latex: {\it ds}\left(t\right)=\left[ 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0   , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0   , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0   , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0   , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0   , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0   , 0 , 0 , 0 , 0 , 0 \right] 
+>
+>$integrate(ds(x),x,0,2*pi) //panjang (keliling) kurva
+ %image% Tugas6AplikomElva25030630010-080.png
+% // latex: \left[ 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 ,   0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 ,   0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 ,   0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 ,   0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 ,   0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0   \right] 
+% Maxima gagal melakukan perhitungan eksak integral tersebut.
+% 
+% Berikut kita hitung integralnya secara umerik dengan perintah EMT.
+>integrate("ds(x)",0,2*pi)
+Illegal function result in map.
+ %evalexpression:
+    if maps then return %mapexpression1(x,f$;args());
+gauss:
+    if maps then y=%evalexpression(f$,a+h-(h*xn)',maps;args());
+adaptivegauss:
+    t1=gauss(f$,c,c+h;args(),=maps);
+Try "trace errors" to inspect local variables after errors.
+integrate:
+    return adaptivegauss(f$,a,b,eps*1000;args(),=maps);
+% Spiral Logaritmik
+% 
+% latex: x=e^{ax}\cos x,\ y=e^{ax}\sin x.
+>a=0.1; plot2d("exp(a*x)*cos(x)","exp(a*x)*sin(x)",r=2,xmin=0,xmax=2*pi):
+ %image% Tugas6AplikomElva25030630010-081.png
+>&kill(a) // hapus expresi a
+
+                                 done
+
+>function fx(t) &= exp(a*t)*cos(t); $'fx(t)=fx(t)
+ %image% Tugas6AplikomElva25030630010-082.png
+% // latex: {\it fx}\left(t\right)=e^{a\,t}\,\cos t
+>function fy(t) &= exp(a*t)*sin(t); $'fy(t)=fy(t)
+ %image% Tugas6AplikomElva25030630010-083.png
+% // latex: {\it fy}\left(t\right)=e^{a\,t}\,\sin t
+>function df(t) &= trigreduce(radcan(sqrt(diff(fx(t),t)^2+diff(fy(t),t)^2))); $'df(t)=df(t)
+ %image% Tugas6AplikomElva25030630010-084.png
+% // latex: {\it df}\left(t\right)=\sqrt{1+a^2}\,e^{a\,t}
+>S &=integrate(df(t),t,0,2*%pi); $S // panjang kurva (spiral)
+ %image% Tugas6AplikomElva25030630010-085.png
+% // latex: \sqrt{1+a^2}\,\left(-\frac{1}{a}+\frac{e^{2\,\pi\,a}}{a}\right)
+>S(a=0.1) // Panjang kurva untuk a=0.1
+8.78817491636
+% Soal:
+% 
+% Tunjukkan bahwa keliling lingkaran dengan jari-jari r adalah K=2.pi.r.
+% Penjelasan: Untuk x(t)=r\cos t dan y(t)=r\sin t (0\le t\le 2\pi), \sqrt{x'(t)^2+y'(t)^2}=r sehingga K=\int_0^{2\pi}r\,dt=2\pi r.
+% 
+% Berikut adalah contoh menghitung panjang parabola.
+>plot2d("x^2",xmin=-1,xmax=1):
+ %image% Tugas6AplikomElva25030630010-086.png
+>$showev('integrate(sqrt(1+diff(x^2,x)^2),x,-1,1))
+ %image% Tugas6AplikomElva25030630010-087.png
+% // latex: \int_{-1}^{1}{\sqrt{1+4\,x^2}\;dx}=\frac{2\,\sqrt{5}+{\rm asinh}\;   2}{2}
+>$float(%)
+ %image% Tugas6AplikomElva25030630010-088.png
+% // latex: \int_{-1.0}^{1.0}{\sqrt{1.0+4.0\,x^2}\;dx}=2.957885715089195
+>x=-1:0.2:1; y=x^2; plot2d(x,y);  ...
+>  plot2d(x,y,points=1,style="o#",add=1):
+ %image% Tugas6AplikomElva25030630010-089.png
+% Panjang tersebut dapat dihampiri dengan menggunakan jumlah panjang ruas-ruas garis yang menghubungkan titik-titik pada parabola
+% tersebut.
+>i=1:cols(x)-1; sum(sqrt((x[i+1]-x[i])^2+(y[i+1]-y[i])^2))
+2.95191957027
+% Hasilnya mendekati panjang yang dihitung secara eksak. Untuk mendapatkan hampiran yang cukup akurat, jarak antar titik dapat
+% diperkecil, misalnya 0.1, 0.05, 0.01, dan seterusnya. Cobalah Anda ulangi perhitungannya dengan nilai-nilai tersebut.
+>x2=-1:0.01:1; y2=x2^2; i2=1:cols(x2)-1; sum(sqrt((x2[i2+1]-x2[i2])^2+(y2[i2+1]-y2[i2])^2))
+2.95787080795
+% 
+% ** Koordinat Kartesius
+% 
+% Berikut diberikan contoh perhitungan panjang kurva menggunakan koordinat Kartesius. Kita akan hitung panjang kurva dengan
+% persamaan implisit:
+% 
+% latex: x^3+y^3-3xy=0.
+>z &= x^3+y^3-3*x*y; $z
+ %image% Tugas6AplikomElva25030630010-090.png
+% // latex: r^3\,\left(1-\cos t\right)^3-3\,r\,\left(1-\cos t\right)\,x+x^3
+>plot2d(z,r=2,level=0,n=100):
+Cannot combine a 1x1001 and a 101x101 matrix for *!
+Error in expression: r^3*(1-cos(t))^3-3*r*(1-cos(t))*x+x^3
+ %ploteval2:
+    if maps then return %mapexpression2(x,y,f$;args());
+fcontour:
+    Z=%ploteval2(f$,X,Y,maps;args());
+Try "trace errors" to inspect local variables after errors.
+plot2d:
+    =style,=outline,=frame);
+% Kita tertarik pada kurva di kuadran pertama.
+>plot2d(z,a=0,b=2,c=0,d=2,level=[-10;0],n=100,contourwidth=3,style="/"):
+Cannot combine a 1x1001 and a 101x101 matrix for *!
+Error in expression: r^3*(1-cos(t))^3-3*r*(1-cos(t))*x+x^3
+ %ploteval2:
+    if maps then return %mapexpression2(x,y,f$;args());
+fcontour:
+    Z=%ploteval2(f$,X,Y,maps;args());
+Try "trace errors" to inspect local variables after errors.
+plot2d:
+    =style,=outline,=frame);
+% Kita selesaikan persamaannya untuk x.
+>$z with y=l*x, sol &= solve(%,x); $sol
+ %image% Tugas6AplikomElva25030630010-091.png
+% // latex: \left[ x=\frac{\left(\frac{1}{2}-\frac{\sqrt{3}\,i}{2}\right)\,r\,  \left(-1+\cos t\right)}{\left(\frac{r^3\,\left(-1+3\,\cos t-3\,\cos   ^2t+\cos ^3t\right)}{2}+\frac{r^{\frac{3}{2}}\,\left(-1+\cos t  \right)\,\sqrt{\left(-1+\cos t\right)\,\left(4-r^3+3\,r^3\,\cos t-3  \,r^3\,\cos ^2t+r^3\,\cos ^3t\right)}}{2}\right)^{\frac{1}{3}}}+  \left(-\frac{1}{2}-\frac{\sqrt{3}\,i}{2}\right)\,\left(\frac{r^3\,  \left(-1+3\,\cos t-3\,\cos ^2t+\cos ^3t\right)}{2}+\frac{r^{\frac{3  }{2}}\,\left(-1+\cos t\right)\,\sqrt{\left(-1+\cos t\right)\,\left(4  -r^3+3\,r^3\,\cos t-3\,r^3\,\cos ^2t+r^3\,\cos ^3t\right)}}{2}  \right)^{\frac{1}{3}} , x=\frac{\left(\frac{1}{2}+\frac{\sqrt{3}\,i  }{2}\right)\,r\,\left(-1+\cos t\right)}{\left(\frac{r^3\,\left(-1+3  \,\cos t-3\,\cos ^2t+\cos ^3t\right)}{2}+\frac{r^{\frac{3}{2}}\,  \left(-1+\cos t\right)\,\sqrt{\left(-1+\cos t\right)\,\left(4-r^3+3  \,r^3\,\cos t-3\,r^3\,\cos ^2t+r^3\,\cos ^3t\right)}}{2}\right)^{  \frac{1}{3}}}+\left(-\frac{1}{2}+\frac{\sqrt{3}\,i}{2}\right)\,  \left(\frac{r^3\,\left(-1+3\,\cos t-3\,\cos ^2t+\cos ^3t\right)}{2}+  \frac{r^{\frac{3}{2}}\,\left(-1+\cos t\right)\,\sqrt{\left(-1+\cos t  \right)\,\left(4-r^3+3\,r^3\,\cos t-3\,r^3\,\cos ^2t+r^3\,\cos ^3t  \right)}}{2}\right)^{\frac{1}{3}} , x=-\frac{r\,\left(-1+\cos t  \right)}{\left(\frac{r^3\,\left(-1+3\,\cos t-3\,\cos ^2t+\cos ^3t  \right)}{2}+\frac{r^{\frac{3}{2}}\,\left(-1+\cos t\right)\,\sqrt{  \left(-1+\cos t\right)\,\left(4-r^3+3\,r^3\,\cos t-3\,r^3\,\cos ^2t+  r^3\,\cos ^3t\right)}}{2}\right)^{\frac{1}{3}}}+\left(\frac{r^3\,  \left(-1+3\,\cos t-3\,\cos ^2t+\cos ^3t\right)}{2}+\frac{r^{\frac{3  }{2}}\,\left(-1+\cos t\right)\,\sqrt{\left(-1+\cos t\right)\,\left(4  -r^3+3\,r^3\,\cos t-3\,r^3\,\cos ^2t+r^3\,\cos ^3t\right)}}{2}  \right)^{\frac{1}{3}} \right] 
+ %image% Tugas6AplikomElva25030630010-092.png
+% Kita gunakan solusi tersebut untuk mendefinisikan fungsi dengan Maxima.
+>function f(l) &= rhs(sol[1]); $'f(l)=f(l)
+ %image% Tugas6AplikomElva25030630010-093.png
+% // latex: f\left(l\right)=\frac{\left(\frac{1}{2}-\frac{\sqrt{3}\,i}{2}  \right)\,r\,\left(-1+\cos t\right)}{\left(\frac{r^3\,\left(-1+3\,  \cos t-3\,\cos ^2t+\cos ^3t\right)}{2}+\frac{r^{\frac{3}{2}}\,\left(  -1+\cos t\right)\,\sqrt{\left(-1+\cos t\right)\,\left(4-r^3+3\,r^3\,  \cos t-3\,r^3\,\cos ^2t+r^3\,\cos ^3t\right)}}{2}\right)^{\frac{1}{3  }}}+\left(-\frac{1}{2}-\frac{\sqrt{3}\,i}{2}\right)\,\left(\frac{r^3  \,\left(-1+3\,\cos t-3\,\cos ^2t+\cos ^3t\right)}{2}+\frac{r^{\frac{  3}{2}}\,\left(-1+\cos t\right)\,\sqrt{\left(-1+\cos t\right)\,\left(  4-r^3+3\,r^3\,\cos t-3\,r^3\,\cos ^2t+r^3\,\cos ^3t\right)}}{2}  \right)^{\frac{1}{3}}
+% Fungsi tersebut juga dapat digunaka untuk menggambar kurvanya. Ingat, bahwa fungsi tersebut adalah nilai x dan nilai y=l*x, yakni
+% x=f(l) dan y=l*f(l).
+>plot2d(&f(x),&x*f(x),xmin=-0.5,xmax=2,a=0,b=2,c=0,d=2,r=1.5):
+Error : (1/2-sqrt(3)*I/2)*r*(-1+cos(t))/(r^3*(-1+3*cos(t)-3*cos(t)^2+cos(t)^3)/2+r^(3/2)*(-1+cos(t))*sqrt((-1+cos(t))*(4-r^3+3*r^3*cos(t)-3*r^3*cos(t)^2+r^3*cos(t)^3))/2)^(1/3)+(-1/2-sqrt(3)*I/2)*(r^3*(-1+3*cos(t)-3*cos(t)^2+cos(t)^3)/2+r^(3/2)*(-1+cos(t))*sqrt((-1+cos(t))*(4-r^3+3*r^3*cos(t)-3*r^3*cos(t)^2+r^3*cos(t)^3))/2)^(1/3) does not produce a real or column vector
+
+Error generated by error() command
+
+adaptiveeval:
+    error(f$|" does not produce a real or column vector"); 
+Try "trace errors" to inspect local variables after errors.
+plot2d:
+    dw/n,dw/n^2,dw/n;args());
+% Elemen panjang kurva adalah:
+% 
+% latex: ds=\sqrt{f'(l)^2+(lf'(l)+f(l))^2}.
+>function ds(l) &= ratsimp(sqrt(diff(f(l),l)^2+diff(l*f(l),l)^2)); $'ds(l)=ds(l)
+ %image% Tugas6AplikomElva25030630010-094.png
+% // latex: {\it ds}\left(l\right)=\frac{\sqrt{\frac{\left(-2^{\frac{4}{3}}-2^{  \frac{4}{3}}\,\sqrt{3}\,i\right)\,r^2-\left(-2^{\frac{7}{3}}-2^{  \frac{7}{3}}\,\sqrt{3}\,i\right)\,r^2\,\cos t+\left(-2^{\frac{4}{3}}  -2^{\frac{4}{3}}\,\sqrt{3}\,i\right)\,r^2\,\cos ^2t-\left(-r^3+3\,r^  3\,\cos t-3\,r^3\,\cos ^2t+r^3\,\cos ^3t+\sqrt{r}\,\left(-r+r\,\cos   t\right)\,\sqrt{-4+r^3+\left(4-4\,r^3\right)\,\cos t+6\,r^3\,\cos ^2  t-4\,r^3\,\cos ^3t+r^3\,\cos ^4t}\right)^{\frac{1}{3}}\,\left(\left(  -1+\sqrt{3}\,i\right)\,r^3+\left(3-3^{\frac{3}{2}}\,i\right)\,r^3\,  \cos t+\left(-3+3^{\frac{3}{2}}\,i\right)\,r^3\,\cos ^2t+\left(1-  \sqrt{3}\,i\right)\,r^3\,\cos ^3t+\sqrt{r}\,\left(\left(-1+\sqrt{3}  \,i\right)\,r+\left(1-\sqrt{3}\,i\right)\,r\,\cos t\right)\,\sqrt{-4  +r^3+\left(4-4\,r^3\right)\,\cos t+6\,r^3\,\cos ^2t-4\,r^3\,\cos ^3t  +r^3\,\cos ^4t}\right)+\left(2^{\frac{8}{3}}\,r-2^{\frac{8}{3}}\,r\,  \cos t\right)\,\left(-r^3+3\,r^3\,\cos t-3\,r^3\,\cos ^2t+r^3\,\cos   ^3t+\sqrt{r}\,\left(-r+r\,\cos t\right)\,\sqrt{-4+r^3+\left(4-4\,r^3  \right)\,\cos t+6\,r^3\,\cos ^2t-4\,r^3\,\cos ^3t+r^3\,\cos ^4t}  \right)^{\frac{2}{3}}}{\left(-r^3+3\,r^3\,\cos t-3\,r^3\,\cos ^2t+r^  3\,\cos ^3t+\sqrt{r}\,\left(-r+r\,\cos t\right)\,\sqrt{-4+r^3+\left(  4-4\,r^3\right)\,\cos t+6\,r^3\,\cos ^2t-4\,r^3\,\cos ^3t+r^3\,\cos   ^4t}\right)^{\frac{2}{3}}}}}{2^{\frac{5}{6}}}
+>$integrate(ds(l),l,0,1)
+ %image% Tugas6AplikomElva25030630010-095.png
+% // latex: \frac{\sqrt{\frac{\left(-2^{\frac{4}{3}}-2^{\frac{4}{3}}\,\sqrt{3}  \,i\right)\,r^2-\left(-2^{\frac{7}{3}}-2^{\frac{7}{3}}\,\sqrt{3}\,i  \right)\,r^2\,\cos t+\left(-2^{\frac{4}{3}}-2^{\frac{4}{3}}\,\sqrt{3  }\,i\right)\,r^2\,\cos ^2t-\left(-r^3+3\,r^3\,\cos t-3\,r^3\,\cos ^2  t+r^3\,\cos ^3t+\sqrt{r}\,\left(-r+r\,\cos t\right)\,\sqrt{-4+r^3+  \left(4-4\,r^3\right)\,\cos t+6\,r^3\,\cos ^2t-4\,r^3\,\cos ^3t+r^3  \,\cos ^4t}\right)^{\frac{1}{3}}\,\left(\left(-1+\sqrt{3}\,i\right)  \,r^3+\left(3-3^{\frac{3}{2}}\,i\right)\,r^3\,\cos t+\left(-3+3^{  \frac{3}{2}}\,i\right)\,r^3\,\cos ^2t+\left(1-\sqrt{3}\,i\right)\,r^  3\,\cos ^3t+\sqrt{r}\,\left(\left(-1+\sqrt{3}\,i\right)\,r+\left(1-  \sqrt{3}\,i\right)\,r\,\cos t\right)\,\sqrt{-4+r^3+\left(4-4\,r^3  \right)\,\cos t+6\,r^3\,\cos ^2t-4\,r^3\,\cos ^3t+r^3\,\cos ^4t}  \right)+\left(2^{\frac{8}{3}}\,r-2^{\frac{8}{3}}\,r\,\cos t\right)\,  \left(-r^3+3\,r^3\,\cos t-3\,r^3\,\cos ^2t+r^3\,\cos ^3t+\sqrt{r}\,  \left(-r+r\,\cos t\right)\,\sqrt{-4+r^3+\left(4-4\,r^3\right)\,\cos   t+6\,r^3\,\cos ^2t-4\,r^3\,\cos ^3t+r^3\,\cos ^4t}\right)^{\frac{2}{  3}}}{\left(-r^3+3\,r^3\,\cos t-3\,r^3\,\cos ^2t+r^3\,\cos ^3t+\sqrt{  r}\,\left(-r+r\,\cos t\right)\,\sqrt{-4+r^3+\left(4-4\,r^3\right)\,  \cos t+6\,r^3\,\cos ^2t-4\,r^3\,\cos ^3t+r^3\,\cos ^4t}\right)^{  \frac{2}{3}}}}}{2^{\frac{5}{6}}}
+% Integral tersebut tidak dapat dihitung secara eksak menggunakan Maxima. Kita hitung integral etrsebut secara numerik dengan Euler.
+% Karena kurva simetris, kita hitung untuk nilai variabel integrasi dari 0 sampai 1, kemudian hasilnya dikalikan 2. 
+>2*integrate("ds(x)",0,1)
+Floating point error!
+Error in sqrt
+ds:
+    useglobal; return sqrt(-((2^(4/3)+2^(4/3)*sqrt(3)*I)*r^2+(-2^ ...
+Error in expression: ds(x)
+ %mapexpression1:
+    return expr(x,args());
+Error in map.
+ %evalexpression:
+    if maps then return %mapexpression1(x,f$;args());
+gauss:
+    if maps then y=%evalexpression(f$,a+h-(h*xn)',maps;args());
+adaptivegauss:
+    t1=gauss(f$,c,c+h;args(),=maps);
+Try "trace errors" to inspect local variables after errors.
+integrate:
+    return adaptivegauss(f$,a,b,eps*1000;args(),=maps);
+>2*romberg(&ds(x),0,1)// perintah Euler lain untuk menghitung nilai hampiran integral yang sama
+Floating point error!
+Error in sqrt
+Error in expression: sqrt((-(2^(4/3)+2^(4/3)*sqrt(3)*I)*r^2-(-2^(7/3)-2^(7/3)*sqrt(3)*I)*r^2*cos(t)-(2^(4/3)+2^(4/3)*sqrt(3)*I)*r^2*cos(t)^2-(-r^3+3*r^3*cos(t)-3*r^3*cos(t)^2+r^3*cos(t)^3+sqrt(r)*(-r+r*cos(t))*sqrt(-4+r^3+(4-4*r^3)*cos(t)+6*r^3*cos(t)^2-4*r^3*cos(t)^3+r^3*cos(t)^4))^(1/3)*((-1+sqrt(3)*I)*r^3+(3-3^(3/2)*I)*r^3*cos(t)+(-3+3^(3/2)*I)*r^3*cos(t)^2+(1-sqrt(3)*I)*r^3*cos(t)^3+sqrt(r)*((-1+sqrt(3)*I)*r+(1-sqrt(3)*I)*r*cos(t))*sqrt(-4+r^3+(4-4*r^3)*cos(t)+6*r^3*cos(t)^2-4*r^3*cos(t)^3+r^3*cos(t)^4))-(-2^(8/3)*r+2^(8/3)*r*cos(t))*(-r^3+3*r^3*cos(t)-3*r^3*cos(t)^2+r^3*cos(t)^3+sqrt(r)*(-r+r*cos(t))*sqrt(-4+r^3+(4-4*r^3)*cos(t)+6*r^3*cos(t)^2-4*r^3*cos(t)^3+r^3*cos(t)^4))^(2/3))/(-r^3+3*r^3*cos(t)-3*r^3*cos(t)^2+r^3*cos(t)^3+sqrt(r)*(-r+r*cos(t))*sqrt(-4+r^3+(4-4*r^3)*cos(t)+6*r^3*cos(t)^2-4*r^3*cos(t)^3+r^3*cos(t)^4))^(2/3))/2^(5/6)
+ %evalexpression:
+    if maps then return %mapexpression1(x,f$;args());
+Try "trace errors" to inspect local variables after errors.
+romberg:
+    y=%evalexpression(f$,linspace(a,b,m),maps;args());
+% Perhitungan di datas dapat dilakukan untuk sebarang fungsi x dan y dengan mendefinisikan fungsi EMT, misalnya kita beri nama
+% panjangkurva. Fungsi ini selalu memanggil Maxima untuk menurunkan fungsi yang diberikan.
+>function panjangkurva(fx,fy,a,b) ...
+$ds=mxm("sqrt(diff(@fx,x)^2+diff(@fy,x)^2)");
+$return romberg(ds,a,b);
+$endfunction
+>panjangkurva("x","x^2",-1,1) // cek untuk menghitung panjang kurva parabola sebelumnya
+2.95788571509
+% Bandingkan dengan nilai eksak di atas.
+>2*panjangkurva(mxm("f(x)"),mxm("x*f(x)"),0,1) // cek contoh terakhir, bandingkan hasilnya!
+Floating point error!
+Error in sqrt
+Error in expression: sqrt(((1/2-sqrt(3)*I/2)*r*(-1+cos(t))/(r^3*(-1+3*cos(t)-3*cos(t)^2+cos(t)^3)/2+r^(3/2)*(-1+cos(t))*sqrt((-1+cos(t))*(4-r^3+3*r^3*cos(t)-3*r^3*cos(t)^2+r^3*cos(t)^3))/2)^(1/3)+(-1/2-sqrt(3)*I/2)*(r^3*(-1+3*cos(t)-3*cos(t)^2+cos(t)^3)/2+r^(3/2)*(-1+cos(t))*sqrt((-1+cos(t))*(4-r^3+3*r^3*cos(t)-3*r^3*cos(t)^2+r^3*cos(t)^3))/2)^(1/3))^2)
+ %evalexpression:
+    if maps then return %mapexpression1(x,f$;args());
+romberg:
+    y=%evalexpression(f$,linspace(a,b,m),maps;args());
+Try "trace errors" to inspect local variables after errors.
+panjangkurva:
+    return romberg(ds,a,b);
+% Kita hitung panjang spiral Archimides berikut ini dengan fungsi tersebut.
+>plot2d("x*cos(x)","x*sin(x)",xmin=0,xmax=2*pi,square=1):
+ %image% Tugas6AplikomElva25030630010-096.png
+>panjangkurva("x*cos(x)","x*sin(x)",0,2*pi)
+21.2562941482
+% Berikut kita definisikan fungsi yang sama namun dengan Maxima, untuk perhitungan eksak.
+>&kill(ds,x,fx,fy)
+
+                                 done
+
+>function ds(fx,fy) &&= sqrt(diff(fx,x)^2+diff(fy,x)^2)
+
+                           2              2
+                  sqrt(diff (fx, x) + diff (fy, x))
+
+>sol &= ds(x*cos(x),x*sin(x)); $sol // Kita gunakan untuk menghitung panjang kurva terakhir di atas
+ %image% Tugas6AplikomElva25030630010-097.png
+% // latex: \sqrt{\left(x\,\cos x+\sin x\right)^2+\left(\cos x-x\,\sin x\right)  ^2}
+>$sol | trigreduce | expand, $integrate(%,x,0,2*pi), %()
+ %image% Tugas6AplikomElva25030630010-098.png
+% // latex: \frac{2\,\pi\,\sqrt{1+4\,\pi^2}+{\rm asinh}\; \left(2\,\pi\right)}{  2}
+ %image% Tugas6AplikomElva25030630010-099.png
+21.2562941482
+% Hasilnya sama dengan perhitungan menggunakan fungsi EMT.
+% 
+% Berikut adalah contoh lain penggunaan fungsi Maxima tersebut.
+>plot2d("3*x^2-1","3*x^3-1",xmin=-1/sqrt(3),xmax=1/sqrt(3),square=1):
+ %image% Tugas6AplikomElva25030630010-100.png
+>sol &= radcan(ds(3*x^2-1,3*x^3-1)); $sol
+ %image% Tugas6AplikomElva25030630010-101.png
+% // latex: 3\,x\,\sqrt{4+9\,x^2}
+>$showev('integrate(sol,x,0,1/sqrt(3))), $2*float(%) // panjang kurva di atas
+ %image% Tugas6AplikomElva25030630010-102.png
+% // latex: 6.0\,\int_{0.0}^{0.5773502691896258}{x\,\sqrt{4.0+9.0\,x^2}\;dx}=  2.337835372767141
+ %image% Tugas6AplikomElva25030630010-103.png
+% 
+% ** Sikloid
+% 
+% Berikut kita akan menghitung panjang kurva lintasan (sikloid) suatu titik pada lingkaran yang berputar ke kanan pada permukaan
+% datar. Misalkan jari-jari lingkaran tersebut adalah r. Posisi titik pusat lingkaran pada saat t adalah:
+% 
+% latex: (rt,r).
+% 
+% Misalkan posisi titik pada lingkaran tersebut mula-mula (0,0) dan posisinya pada saat t adalah:
+% 
+% latex: (r(t-\sin(t)),r(1-\cos(t))).
+% 
+% Berikut kita plot lintasan tersebut dan beberapa posisi lingkaran ketika t=0, t=pi/2, t=r*pi.
+>x &= r*(t-sin(t))
+
+                            r (t - sin(t))
+
+>y &= r*(1-cos(t))
+
+                            r (1 - cos(t))
+
+>
+>&kill(r,t)
+
+                                 done
+
+>ex &= x-sin(x); ey &= 1-cos(x); aspect(1);
+>plot2d(ex,ey,xmin=0,xmax=4pi,square=1); ...
+>
+>
+>
+>plot2d("2+cos(x)","1+sin(x)",xmin=0,xmax=2pi,>add,color=blue); ...
+>
+>
+>plot2d([2,ex(2)],[1,ey(2)],color=red,>add); ...
+>
+>
+>plot2d(ex(2),ey(2),>points,>add,color=red); ...
+>
+>
+>plot2d("2pi+cos(x)","1+sin(x)",xmin=0,xmax=2pi,>add,color=blue);...
+>
+>
+>plot2d([2pi,ex(2pi)],[1,ey(2pi)],color=red,>add);  ...
+>ds &= trigsimp(radcan(sqrt(diff(ex,x)^2+diff(ey,x)^2)))
+Error : r*(t-sin(t))-sin(r*(t-sin(t))) does not produce a real or column vector
+
+Error generated by error() command
+
+adaptiveeval:
+    error(f$|" does not produce a real or column vector"); 
+Try "trace errors" to inspect local variables after errors.
+plot2d:
+    dw/n,dw/n^2,dw/n;args());
+>plot2d(ex(2pi),ey(2pi),>points,>add,color=red):
+ %image% Tugas6AplikomElva25030630010-104.png
+>ds &= trigsimp(radcan(sqrt(diff(ex,x)^2+diff(ey,x)^2)))
+Maxima said:
+diff: second argument must be a variable; found r*(t-sin(t))
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+... trigsimp(radcan(sqrt(diff(ex,x)^2+diff(ey,x)^2))) ...
+                                                     ^
+>>$'ds=ds
+Syntax error in expression, or unfinished expression!
+Error in:
+ >$'ds=ds ...
+^
+>$'ds=ds
+ %image% Tugas6AplikomElva25030630010-105.png
+% // latex: {\it ds}={\it ds}
+% Berikut kita gambar sikloid untuk r=1.
+>
+>
+Error : r*(t-sin(t))-sin(r*(t-sin(t))) does not produce a real or column vector
+
+Error generated by error() command
+
+adaptiveeval:
+    error(f$|" does not produce a real or column vector"); 
+Try "trace errors" to inspect local variables after errors.
+plot2d:
+    dw/n,dw/n^2,dw/n;args());
+>
+>ds &= radcan(sqrt(diff(ex,x)^2+diff(ey,x)^2)); $ds=trigsimp(ds) // elemen panjang kurva sikloid
+Maxima said:
+diff: second argument must be a variable; found r*(t-sin(t))
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+ds &= radcan(sqrt(diff(ex,x)^2+diff(ey,x)^2)); $ds=trigsimp(ds ...
+                                             ^
+>ds &= trigsimp(ds); $ds
+>$showev('integrate(ds,x,0,2*pi)) // hitung panjang sikloid satu putaran penuh
+Maxima said:
+defint: variable of integration must be a simple or subscripted variable.
+defint: found r*(t-sin(t))
+#0: showev(f='integrate(ds,r*(t-sin(t)),0,2*pi))
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+ $showev('integrate(ds,x,0,2*pi)) // hitung panjang sikloid sat ...
+                                 ^
+>integrate(mxm("ds"),0,2*pi) // hitung secara numerik
+Illegal function result in map.
+ %evalexpression:
+    if maps then return %mapexpression1(x,f$;args());
+gauss:
+    if maps then y=%evalexpression(f$,a+h-(h*xn)',maps;args());
+adaptivegauss:
+    t1=gauss(f$,c,c+h;args(),=maps);
+Try "trace errors" to inspect local variables after errors.
+integrate:
+    return adaptivegauss(f$,a,b,eps*1000;args(),=maps);
+>romberg(mxm("ds"),0,2*pi) // cara lain hitung secara numerik
+Wrong argument!
+
+Cannot combine a symbolic expression here.
+Did you want to create a symbolic expression?
+Then start with &.
+
+Try "trace errors" to inspect local variables after errors.
+romberg:
+    if cols(y)==1 then return y*(b-a); endif;
+Error in:
+romberg(mxm("ds"),0,2*pi) // cara lain hitung secara numerik ...
+                         ^
+% Perhatikan, seperti terlihat pada gambar, panjang sikloid lebih besar daripada keliling lingkarannya, yakni:
+% 
+% latex: 2\pi.
+% 
+% ** Kurvatur (Kelengkungan) Kurva
+% 
+% image: Osculating.png
+% 
+% Aslinya, kelengkungan kurva diferensiabel (yakni, kurva mulus yang tidak lancip) di titik P didefinisikan melalui lingkaran
+% oskulasi (yaitu, lingkaran yang melalui titik P dan terbaik memperkirakan, paling banyak menyinggung kurva di sekitar P). Pusat
+% dan radius kelengkungan kurva di P adalah pusat dan radius lingkaran oskulasi. Kelengkungan adalah kebalikan dari radius
+% kelengkungan:
+% 
+% latex: \kappa =\frac {1}{R}
+% 
+% dengan R adalah radius kelengkungan. (Setiap lingkaran memiliki kelengkungan ini pada setiap titiknya, dapat diartikan, setiap
+% lingkaran berputar 2pi sejauh 2piR.)
+% Definisi ini sulit dimanipulasi dan dinyatakan ke dalam rumus untuk kurva umum. Oleh karena itu digunakan definisi lain yang
+% ekivalen.
+% 
+% ** Definisi Kurvatur dengan Fungsi Parametrik Panjang Kurva
+% Setiap kurva diferensiabel dapat dinyatakan dengan persamaan parametrik terhadap panjang kurva s:
+% 
+% latex: \gamma(s) = (x(s),\ y(s)),
+% 
+% dengan x dan y adalah fungsi riil yang diferensiabel, yang memenuhi:
+% 
+% latex: \|\gamma'(s)\|=\sqrt{x'(s)^2+y'(s)^2}=1.
+% 
+% Ini berarti bahwa vektor singgung
+% 
+% latex: \mathbf{T}(s)=(x'(s),\ y'(s))
+% 
+% memiliki norm 1 dan merupakan vektor singgung satuan.
+% 
+% Apabila kurvanya memiliki turunan kedua, artinya turunan kedua x dan y ada, maka T'(s) ada. Vektor ini merupakan normal kurva yang
+% arahnya menuju pusat kurvatur, norm-nya merupakan nilai kurvatur (kelengkungan):
+% 
+% latex:  \begin{aligned}\mathbf{T}(s) &= \mathbf{\gamma}'(s),\\ \mathbf{T}^{2}(s) &=1\ \text{(konstanta)}\Rightarrow \mathbf{T}'(s)\cdot \mathbf{T}(s)=0\\ \kappa(s) &=\|\mathbf {T}'(s)\|= \|\mathbf{\gamma}''(s)\|=\sqrt{x''(s)^{2}+y''(s)^{2}}.\end{aligned}
+% 
+% Nilai
+% 
+% latex: R(s)=\frac{1}{\kappa(s)}
+% 
+% disebut jari-jari (radius) kelengkungan kurva.
+% 
+% Bilangan riil
+% 
+% latex:  k(s) = \pm\kappa(s)
+% 
+% disebut nilai kelengkungan bertanda.
+% 
+% Contoh:
+% Akan ditentukan kurvatur lingkaran
+% 
+% latex: x=r\cos t,\ y= r\sin t.
+>fx &= r*cos(t); fy &=r*sin(t);
+>&assume(t>0,r>0); s &=integrate(sqrt(diff(fx,t)^2+diff(fy,t)^2),t,0,t); s // elemen panjang kurva, panjang busur lingkaran (s)
+
+                                 r t
+
+>&kill(s); fx &= r*cos(s/r); fy &=r*sin(s/r); // definisi ulang persamaan parametrik terhadap s dengan substitusi t=s/r
+>k &= trigsimp(sqrt(diff(fx,s,2)^2+diff(fy,s,2)^2)); $k // nilai kurvatur lingkaran dengan menggunakan definisi di atas
+ %image% Tugas6AplikomElva25030630010-106.png
+% // latex: \frac{1}{r}
+% 
+% Untuk representasi parametrik umum, misalkan
+% 
+% latex: x = x(t),\ y= y(t)
+% 
+% merupakan persamaan parametrik untuk kurva bidang yang terdiferensialkan dua kali. Kurvatur untuk kurva tersebut didefinisikan
+% sebagai
+% 
+% latex: \begin{aligned}\kappa &= \frac{d\phi}{ds}=\frac{\frac{d\phi}{dt}}{\frac{ds}{dt}}\quad (\phi \text{ adalah sudut kemiringan garis singgung dan }s \text{ adalah panjang kurva})\\ &=\frac{\frac{d\phi}{dt}}{\sqrt{(\frac{dx}{dt})^2+(\frac{dy}{dt})^2}}= \frac{\frac{d\phi}{dt}}{\sqrt{x'(t)^2+y'(t)^2}}.\end{aligned}.
+% 
+% Selanjutnya, pembilang pada persamaan di atas dapat dicari sebagai berikut.
+% 
+% latex: \begin{aligned}\sec^2\phi\frac{d\phi}{dt} &= \frac{d}{dt}\left(\tan\phi\right)= \frac{d}{dt}\left(\frac{dy}{dx}\right)= \frac{d}{dt}\left(\frac{dy/dt}{dx/dt}\right)= \frac{d}{dt}\left(\frac{y'(t)}{x'(t)}\right)=\frac{x'(t)y''(t)-x''(t)y'(t)}{x'(t)^2}.\\ & \\ \frac{d\phi}{dt} &= \frac{1}{\sec^2\phi}\frac{x'(t)y''(t)-x''(t)y'(t)}{x'(t)^2}\\ &= \frac{1}{1+\tan^2\phi}\frac{x'(t)y''(t)-x''(t)y'(t)}{x'(t)^2}\\ &= \frac{1}{1+\left(\frac{y'(t)}{x'(t)}\right)^2}\frac{x'(t)y''(t)-x''(t)y'(t)}{x'(t)^2}\\ &= \frac{x'(t)y''(t)-x''(t)y'(t)}{x'(t)^2+y'(t)^2}.\end{aligned}
+% 
+% Jadi, rumus kurvatur untuk kurva parametrik
+% 
+% latex: x=x(t),\ y=y(t)
+% 
+% adalah
+% 
+% latex: \kappa(t) = \frac{x'(t)y''(t)-x''(t)y'(t)}{\left(x'(t)^2+y'(t)^2\right)^{3/2}}.
+% Jika kurvanya dinyatakan dengan persamaan parametrik pada koordinat kutub
+% 
+% latex: x=r(\theta)\cos\theta,\ y=r(\theta)\sin\theta,
+% 
+% maka rumus kurvaturnya adalah
+% 
+% latex: \kappa(\theta) = \frac{r(\theta)^2+2r'(\theta)^2-r(\theta)r''(\theta)}{\left(r'(\theta)^2+r'(\theta)^2\right)^{3/2}}.
+% 
+% (Silakan Anda turunkan sendiri!)
+% Penjelasan: Dari x=r\cos\theta dan y=r\sin\theta, substitusi turunan pertama dan kedua ke rumus kurvatur parametrik menyederhanakan pembilang menjadi r^2+2(r')^2-r\,r'' dan penyebut menjadi (r^2+(r')^2)^{3/2}.
+% 
+% Contoh:
+% Lingkaran dengan pusat (0,0) dan jari-jari r dapat dinyatakan dengan persamaan parametrik
+% 
+% latex: x=r\cos t,\ y=r\sin t.
+% 
+% Nilai kelengkungan lingkaran tersebut adalah
+% 
+% latex: \kappa(t)=\frac{x'(t)y''(t)-x''(t)y'(t)}{\left(x'(t)^2+y'(t)^2\right)^{3/2}}=\frac{r^2}{r^3}=\frac 1 r.
+% 
+% Hasil cocok dengan definisi kurvatur suatu kelengkungan.
+% Kurva
+% 
+% latex: y=f(x)
+% 
+% dapat dinyatakan ke dalam persamaan parametrik
+% 
+% latex: x=t,\ y=f(t),\ \text{ dengan } x'(t)=1,\ x''(t)=0,
+% 
+% sehingga kurvaturnya adalah
+% 
+% latex: \kappa(t) = \frac{y''(t)}{\left(1+y'(t)^2\right)^{3/2}}.
+% 
+% Contoh:
+% Akan ditentukan kurvatur parabola
+% 
+% latex: y=ax^2+bx+c.
+>function f(x) &= a*x^2+b*x+c; $y=f(x)
+ %image% Tugas6AplikomElva25030630010-107.png
+% // latex: r\,\left(1-\cos t\right)=c+a\,r^2\,\left(t-\sin t\right)^2+b\,r\,  \left(t-\sin t\right)
+>function k(x) &= (diff(f(x),x,2))/(1+diff(f(x),x)^2)^(3/2); $'k(x)=k(x) // kelengkungan parabola 
+Maxima said:
+diff: second argument must be a variable; found r*(t-sin(t))
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+... (x) &= (diff(f(x),x,2))/(1+diff(f(x),x)^2)^(3/2); $'k(x)=k(x)  ...
+                                                     ^
+>function f(x) &= x^2+x+1; $y=f(x) // akan kita plot kelengkungan parabola untuk a=b=c=1
+ %image% Tugas6AplikomElva25030630010-108.png
+% // latex: r\,\left(1-\cos t\right)=r\,\left(t-\sin t\right)+r^2\,\left(t-  \sin t\right)^2+1
+>function k(x) &= (diff(f(x),x,2))/(1+diff(f(x),x)^2)^(3/2); $'k(x)=k(x) // kelengkungan parabola 
+Maxima said:
+diff: second argument must be a variable; found r*(t-sin(t))
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+... (x) &= (diff(f(x),x,2))/(1+diff(f(x),x)^2)^(3/2); $'k(x)=k(x)  ...
+                                                     ^
+% Berikut kita gambar parabola tersebut beserta kurva kelengkungan, kurva jari-jari kelengkungan dan salah satu lingkaran oskulasi
+% di titik puncak parabola. Perhatikan, puncak parabola dan jari-jari lingkaran oskulasi di puncak parabola adalah
+% 
+% latex: (-1/2,3/4),\ 1/k(2)=1/2,
+% 
+% sehingga pusat lingkaran oskulasi adalah (-1/2, 5/4).
+>plot2d(["f(x)", "k(x)"],-2,1, color=[blue,red]); plot2d("1/k(x)",-1.5,1,color=green,>add); ...
+>plot2d("-1/2+1/k(-1/2)*cos(x)","5/4+1/k(-1/2)*sin(x)",xmin=0,xmax=2pi,>add,color=blue):
+Error : f(x) does not produce a real or column vector
+
+Error generated by error() command
+
+ %ploteval:
+    error(f$|" does not produce a real or column vector"); 
+adaptiveevalone:
+    s=%ploteval(g$,t;args());
+Try "trace errors" to inspect local variables after errors.
+plot2d:
+    dw/n,dw/n^2,dw/n,auto;args());
+% Untuk kurva yang dinyatakan dengan fungsi implisit
+% 
+% latex: F(x,y)=0
+% 
+% dengan turunan-turunan parsial
+% 
+% latex: F_x=\frac{\partial F}{\partial x},\ F_y=\frac{\partial F}{\partial y},\ F_{xy}=\frac{\partial}{\partial y}\left(\frac{\partial F}{\partial x}\right),\ F_{xx}=\frac{\partial}{\partial x}\left(\frac{\partial F}{\partial x}\right),\ F_{yy}=\frac{\partial}{\partial y}\left(\frac{\partial F}{\partial y}\right),
+% 
+% berlaku
+% 
+% latex: F_x dx+ F_y dy = 0\text{ atau } \frac{dy}{dx}=-\frac{F_x}{F_y},
+% 
+% sehingga kurvaturnya adalah
+% 
+% latex: \kappa =\frac {F_y^2F_{xx}-2F_xF_yF_{xy}+F_x^2F_{yy}}{\left(F_x^2+F_y^2\right)^{3/2}}.
+% 
+% (Silakan Anda turunkan sendiri!)
+% 
+% Contoh 1:
+% Parabola 
+% 
+% latex: y=ax^2+bx+c
+% 
+% dapat dinyatakan ke dalam persamaan implisit
+% 
+% latex: ax^2+bx+c-y=0.
+>function F(x,y) &=a*x^2+b*x+c-y; $F(x,y)
+ %image% Tugas6AplikomElva25030630010-109.png
+% // latex: b\,r\,\left(t-\sin t\right)+a\,r^2\,\left(t-\sin t\right)^2-r\,  \left(1-\cos t\right)+c
+>Fx &= diff(F(x,y),x), Fxx &=diff(F(x,y),x,2), Fy &=diff(F(x,y),y), Fxy &=diff(diff(F(x,y),x),y), Fyy &=diff(F(x,y),y,2)  
+Maxima said:
+diff: second argument must be a variable; found r*(t-sin(t))
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+Fx &= diff(F(x,y),x), Fxx &=diff(F(x,y),x,2), Fy &=diff(F(x,y) ...
+                    ^
+>function k(x) &= (Fy^2*Fxx-2*Fx*Fy*Fxy+Fx^2*Fyy)/(Fx^2+Fy^2)^(3/2); $'k(x)=k(x) // kurvatur parabola tersebut
+ %image% Tugas6AplikomElva25030630010-110.png
+% // latex: k\left(r\,\left(t-\sin t\right)\right)=\frac{{\it Fx}^2\,{\it Fyy}+  {\it Fxx}\,{\it Fy}^2-2\,{\it Fx}\,{\it Fxy}\,{\it Fy}}{\left(  {\it Fy}^2+{\it Fx}^2\right)^{\frac{3}{2}}}
+% Hasilnya sama dengan sebelumnya yang menggunakan persamaan parabola biasa.
+% 
+% * Latihan
+% 
+% - Bukalah buku Kalkulus.
+% - Cari dan pilih beberapa (paling sedikit 5 fungsi berbeda tipe/bentuk/jenis) fungsi dari buku tersebut, kemudian definisikan di
+% EMT pada baris-baris perintah berikut (jika perlu tambahkan lagi).
+% - Untuk setiap fungsi, tentukan anti turunannya (jika ada), hitunglah integral tentu dengan batas-batas yang menarik (Anda
+% tentukan sendiri), seperti contoh-contoh tersebut.
+% - Lakukan hal yang sama untuk fungsi-fungsi yang tidak dapat diintegralkan (cari sedikitnya 3 fungsi).
+% - Gambar grafik fungsi dan daerah integrasinya pada sumbu koordinat yang sama.
+% - Gunakan integral tentu untuk mencari luas daerah yang dibatasi oleh dua kurva yang berpotongan di dua titik. (Cari dan gambar
+% kedua kurva dan arsir (warnai) daerah yang dibatasi oleh keduanya.)
+% - Gunakan integral tentu untuk menghitung volume benda putar kurva y= f(x) yang diputar mengelilingi sumbu x dari x=a sampai x=b,
+% yakni
+% 
+% latex: V = \int_a^b \pi (f(x)^2\ dx.
+% 
+% (Pilih fungsinya dan gambar kurva dan benda putar yang dihasilkan. Anda dapat mencari contoh-contoh bagaimana cara menggambar
+% benda hasil perputaran suatu kurva.)
+% - Gunakan integral tentu untuk menghitung panjang kurva y=f(x) dari x=a sampai x=b dengan menggunakan rumus:
+% 
+% latex: S = \int_a^b \sqrt{1+(f'(x))^2} \ dx.
+% 
+% (Pilih fungsi dan gambar kurvanya.)
+% - Apabila fungsi dinyatakan dalam koordinat kutub x=f(r,t), y=g(r,t), r=h(t), x=a bersesuaian dengan t=t0 dan x=b bersesuian
+% dengan t=t1, maka rumus di atas akan menjadi:
+% 
+% latex: S=\int_{t_0}^{t_1} \sqrt{x'(t)^2+y'(t)^2}\ dt.
+% 
+% - Pilih beberapa kurva menarik (selain lingkaran dan parabola) dari buku  kalkulus. Nyatakan setiap kurva tersebut dalam bentuk:
+%   a. koordinat Kartesius (persamaan y=f(x))
+%   b. koordinat kutub ( r=r(theta))
+%   c. persamaan parametrik x=x(t), y=y(t)
+%   d. persamaan implit F(x,y)=0
+% - Tentukan kurvatur masing-masing kurva dengan menggunakan keempat representasi tersebut (hasilnya harus sama).
+% - Gambarlah kurva asli, kurva kurvatur, kurva jari-jari lingkaran oskulasi, dan salah satu lingkaran oskulasinya.
+>$showev('integrate(3*x^2-2*x+1,x,0,2)), plot2d("3*x^2-2*x+1",0,2,>filled,fillcolor=lightgray):
+Maxima said:
+defint: variable of integration must be a simple or subscripted variable.
+defint: found r*(t-sin(t))
+#0: showev(f='integrate(-2*r*(t-sin(t))+3*r^2*(t-sin(t))^2+1,r*(t-sin(t)),0,2))
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+ $showev('integrate(3*x^2-2*x+1,x,0,2)), plot2d("3*x^2-2*x+1",0 ...
+                                      ^
+>plot2d(["x^2","2*x"],-0.5,2.5,color=[blue,red]); ...
+>x_lu = linspace(0,2,100); plot2d(x_lu|flipx(x_lu),2*x_lu|flipx(x_lu)^2,>filled,style="/",fillcolor=green,>add):
+Variable lu not found!
+Error in:
+... d(["x^2","2*x"],-0.5,2.5,color=[blue,red]); x_lu = linspace(0, ...
+                                                     ^
+>$showev('integrate(2*x - x^2, x, 0, 2)), $showev('integrate(%pi*(sqrt(x))^2, x, 0, 4)), ...
+>$showev('integrate(sqrt(1 + diff((2/3)*x^(3/2),x)^2), x, 0, 3));
+Maxima said:
+defint: variable of integration must be a simple or subscripted variable.
+defint: found r*(t-sin(t))
+#0: showev(f='integrate(2*r*(t-sin(t))-r^2*(t-sin(t))^2,r*(t-sin(t)),0,2))
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+ $showev('integrate(2*x - x^2, x, 0, 2)), $showev('integrate(%p ...
+                                       ^
+% 
+% * Barisan dan Deret
+% 
+% ** Uraian Materi (Teori)
+% (Catatan: bagian ini belum lengkap. Anda dapat membaca contoh-contoh pengguanaan EMT dan
+% Maxima untuk menghitung limit barisan, rumus jumlah parsial suatu deret, jumlah tak hingga
+% suatu deret konvergen, dan sebagainya. Anda dapat mengeksplor contoh-contoh di EMT atau
+% perbagai panduan penggunaan Maxima di software Maxima atau dari Internet.)
+% 
+% Barisan dapat didefinisikan dengan beberapa cara di dalam EMT, di antaranya:
+% 
+% - dengan cara yang sama seperti mendefinisikan vektor dengan elemen-elemen beraturan
+% (menggunakan titik dua ":");
+% - menggunakan perintah "sequence" dan rumus barisan (suku ke -n);
+% - menggunakan perintah "iterate" atau "niterate";
+% - menggunakan fungsi Maxima "create_list" atau "makelist" untuk menghasilkan barisan
+% simbolik;
+% - menggunakan fungsi biasa yang inputnya vektor atau barisan;
+% - menggunakan fungsi rekursif.
+% 
+% EMT menyediakan beberapa perintah (fungsi) terkait barisan, yakni:
+% 
+% - sum: menghitung jumlah semua elemen suatu barisan
+% - cumsum: jumlah kumulatif suatu barisan
+% - differences: selisih antar elemen-elemen berturutan
+% 
+% EMT juga dapat digunakan untuk menghitung jumlah deret berhingga maupun deret tak hingga,
+% dengan menggunakan perintah (fungsi) "sum". Perhitungan dapat dilakukan secara numerik
+% maupun simbolik dan eksak.
+% 
+% Berikut adalah beberapa contoh perhitungan barisan dan deret menggunakan EMT.
+>1:10 // barisan sederhana
+[1,  2,  3,  4,  5,  6,  7,  8,  9,  10]
+>1:2:30
+[1,  3,  5,  7,  9,  11,  13,  15,  17,  19,  21,  23,  25,  27,  29]
+% 
+% * Iterasi dan Barisan
+% 
+% EMT menyediakan fungsi iterate("g(x)", x0, n) untuk melakukan iterasi
+% 
+% latex: x_{k+1}=g(x_k), \ x_0=x_0, k= 1, 2, 3, ..., n.
+% 
+% Berikut ini disajikan contoh-contoh penggunaan iterasi dan rekursi dengan EMT. Contoh
+% pertama menunjukkan pertumbuhan dari nilai awal 1000 dengan laju pertambahan 5%, selama 10
+% periode.
+>q=1.05; iterate("x*q",1000,n=10)'
+         1000 
+         1050 
+       1102.5 
+      1157.63 
+      1215.51 
+      1276.28 
+       1340.1 
+       1407.1 
+      1477.46 
+      1551.33 
+      1628.89 
+% Contoh berikutnya memperlihatkan bahaya menabung di bank pada masa sekarang! Dengan bunga
+% tabungan sebesar 6% per tahun atau 0.5% per bulan dipotong pajak 20%, dan biaya administrasi
+% 10000 per bulan, tabungan sebesar 1 juta tanpa diambil selama sekitar 10 tahunan akan habis
+% diambil oleh bank!
+>r=0.005; plot2d(iterate("(1+0.8*r)*x-10000",1000000,n=130)):
+ %image% Tugas6AplikomElva25030630010-111.png
+% Silakan Anda coba-coba, dengan tabungan minimal berapa agar tidak akan habis diambil oleh
+% bank dengan ketentuan bunga dan biaya administrasi seperti di atas.
+% 
+% Berikut adalah perhitungan minimal tabungan agar aman di bank dengan bunga sebesar r dan
+% biaya administrasi a, pajak bunga 20%.
+>$solve(0.8*r*A-a,A), $% with [r=0.005, a=10] 
+ %image% Tugas6AplikomElva25030630010-112.png
+% // latex: \left[ A=2500.0 \right] 
+ %image% Tugas6AplikomElva25030630010-113.png
+% Berikut didefinisikan fungsi untuk menghitung saldo tabungan, kemudian dilakukan iterasi.
+>function saldo(x,r,a) := round((1+0.8*r)*x-a,2);
+>iterate({{"saldo",0.005,10}},1000,n=6)
+[1000,  994,  987.98,  981.93,  975.86,  969.76,  963.64]
+>iterate({{"saldo",0.005,10}},2000,n=6)
+[2000,  1998,  1995.99,  1993.97,  1991.95,  1989.92,  1987.88]
+>iterate({{"saldo",0.005,10}},2500,n=6)
+[2500,  2500,  2500,  2500,  2500,  2500,  2500]
+% Tabungan senilai 2,5 juta akan aman dan tidak akan berubah nilai (jika tidak ada penarikan),
+% sedangkan jika tabungan awal kurang dari 2,5 juta, lama kelamaan akan berkurang meskipun
+% tidak pernah dilakukan penarikan uang tabungan.
+>iterate({{"saldo",0.005,10}},3000,n=6)
+[3000,  3002,  3004.01,  3006.03,  3008.05,  3010.08,  3012.12]
+% Tabungan yang lebih dari 2,5 juta baru akan bertambah jika tidak ada penarikan.
+% 
+% Untuk barisan yang lebih kompleks dapat digunakan fungsi "sequence()". Fungsi ini menghitung
+% nilai-nilai x[n] dari semua nilai sebelumnya, x[1],...,x[n-1] yang diketahui.
+% Berikut adalah contoh barisan Fibonacci.
+% 
+% latex: x_n = x_{n-1}+x_{n-2}, \quad x_1=1, \quad x_2 =1
+>sequence("x[n-1]+x[n-2]",[1,1],15)
+[1,  1,  2,  3,  5,  8,  13,  21,  34,  55,  89,  144,  233,  377,  610]
+% Barisan Fibonacci memiliki banyak sifat menarik, salah satunya adalah akar pangkat ke-n suku
+% ke-n akan konvergen ke pecahan emas:
+>$'(1+sqrt(5))/2=float((1+sqrt(5))/2)
+ %image% Tugas6AplikomElva25030630010-114.png
+% // latex: \frac{\sqrt{5}+1}{2}=1.618033988749895
+>plot2d(sequence("x[n-1]+x[n-2]",[1,1],250)^(1/(1:250))):
+ %image% Tugas6AplikomElva25030630010-115.png
+% Barisan yang sama juga dapat dihasilkan dengan menggunakan loop.
+>x=ones(500); for k=3 to 500; x[k]=x[k-1]+x[k-2]; end;
+% Rekursi dapat dilakukan dengan menggunakan rumus yang tergantung pada semua elemen
+% sebelumnya. Pada contoh berikut, elemen ke-n merupakan jumlah (n-1) elemen sebelumnya,
+% dimulai dengan 1 (elemen ke-1). Jelas, nilai elemen ke-n adalah 2^(n-2), untuk n=2, 4, 5,
+% ....
+>sequence("sum(x)",1,10)
+[1,  1,  2,  4,  8,  16,  32,  64,  128,  256]
+% Selain menggunakan ekspresi dalam x dan n, kita juga dapat menggunakan fungsi.
+% 
+% Pada contoh berikut, digunakan iterasi
+% 
+% latex: x_n =A \cdot x_{n-1},
+% 
+% dengan A suatu matriks 2x2, dan setiap x[n] merupakan matriks/vektor 2x1.
+>
+>A=[1,1;1,2]; function suku(x,n) := A.x[,n-1]
+>sequence("suku",[1;1],6)
+Real 2 x 6 matrix
+
+            1             2             5            13     ...
+            1             3             8            21     ...
+% Hasil yang sama juga dapat diperoleh dengan menggunakan fungsi perpangkatan matriks
+% "matrixpower()". Cara ini lebih cepat, karena hanya menggunakan perkalian matriks sebanyak
+% log_2(n).
+% 
+% latex: x_n=A.x_{n-1}=A^2.x_{n-2}=A^3.x_{n-3}= ... = A^{n-1}.x_1.
+>sequence("matrixpower(A,n).[1;1]",1,6)
+Real 2 x 6 matrix
+
+            1             5            13            34     ...
+            1             8            21            55     ...
+% 
+% * Spiral Theodorus
+% 
+% image: Spiral_of_Theodorus.png
+% Spiral Theodorus (spiral segitiga siku-siku) dapat digambar secara rekursif. Rumus
+% rekursifnya adalah:
+% 
+% latex: x_n = \left( 1 + \frac{i}{\sqrt{n-1}} \right) \, x_{n-1}, \quad x_1=1,
+% 
+% yang menghasilkan barisan bilangan kompleks.
+>function g(n) := 1+I/sqrt(n)
+% Rekursinya dapat dijalankan sebanyak 17 untuk menghasilkan barisan 17 bilangan kompleks,
+% kemudian digambar bilangan-bilangan kompleksnya.
+>x=sequence("g(n-1)*x[n-1]",1,17); plot2d(x,r=3.5); textbox(latex("Spiral\ Theodorus"),0.4):
+ %image% Tugas6AplikomElva25030630010-116.png
+% Selanjutnya dihubungan titik 0 dengan titik-titik kompleks tersebut menggunakan loop.
+>for i=1:cols(x); plot2d([0,x[i]],>add); end:
+ %image% Tugas6AplikomElva25030630010-117.png
+% 
+% Spiral tersebut juga dapat didefinisikan menggunakan fungsi rekursif, yang tidak memmerlukan
+% indeks dan bilangan kompleks. Dalam hal ini diigunakan vektor kolom pada bidang.
+>function gstep (v) ...
+$w=[-v[2];v[1]];
+$return v+w/norm(w);
+$endfunction
+% Jika dilakukan iterasi 16 kali dimulai dari [1;0] akan didapatkan matriks yang memuat
+% vektor-vektor dari setiap iterasi.
+>x=iterate("gstep",[1;0],16); plot2d(x[1],x[2],r=3.5,>points):
+ %image% Tugas6AplikomElva25030630010-118.png
+% 
+% * Kekonvergenan
+% 
+% Terkadang kita ingin melakukan iterasi sampai konvergen. Apabila iterasinya tidak konvergen
+% setelah ditunggu lama, Anda dapat menghentikannya dengan menekan tombol [ESC].
+>iterate("cos(x)",1) // iterasi x(n+1)=cos(x(n)), dengan x(0)=1.
+0.739085133216
+% Iterasi tersebut konvergen ke penyelesaian persamaan
+% 
+% latex: x = \cos(x).
+% 
+% Iterasi ini juga dapat dilakukan pada interval, hasilnya adalah barisan interval yang memuat
+% akar tersebut.
+>hasil := iterate("cos(x)",~1,2~) //iterasi x(n+1)=cos(x(n)), dengan interval awal (1, 2)
+~0.739085133211,0.7390851332133~
+% Jika interval hasil tersebut sedikit diperlebar, akan terlihat bahwa interval tersebut
+% memuat akar persamaan x=cos(x).
+>h=expand(hasil,100), cos(h) << h
+~0.73908513309,0.73908513333~
+1
+% Iterasi juga dapat digunakan pada fungsi yang didefinisikan.
+>function f(x) := (x+2/x)/2
+% Iterasi x(n+1)=f(x(n)) akan konvergen ke akar kuadrat 2.
+>iterate("f",2), sqrt(2)
+1.41421356237
+1.41421356237
+% Jika pada perintah iterate diberikan tambahan parameter n, maka hasil iterasinya akan
+% ditampilkan mulai dari iterasi pertama sampai ke-n.
+>iterate("f",2,5)
+[2,  1.5,  1.41667,  1.41422,  1.41421,  1.41421]
+% Untuk iterasi ini tidak dapat dilakukan terhadap interval.
+>niterate("f",~1,2~,5)
+[ ~1,2~,  ~1,2~,  ~1,2~,  ~1,2~,  ~1,2~,  ~1,2~ ]
+% Perhatikan, hasil iterasinya sama dengan interval awal. Alasannya adalah perhitungan dengan
+% interval bersifat terlalu longgar. Untuk meingkatkan perhitungan pada ekspresi dapat
+% digunakan pembagian intervalnya, menggunakan fungsi ieval().
+>function s(x) := ieval("(x+2/x)/2",x,10)
+% Selanjutnya dapat dilakukan iterasi hingga diperoleh hasil optimal, dan intervalnya tidak
+% semakin mengecil. Hasilnya berupa interval yang memuat akar persamaan:
+% 
+% latex: x = \frac{1}{2} \left( x + \frac{2}{x} \right).
+% 
+% Satu-satunya solusi adalah
+% latex: x = \sqrt2.
+>iterate("s",~1,2~)
+~1.41421356236,1.41421356239~
+% Fungsi "iterate()" juga dapat bekerja pada vektor. Berikut adalah contoh fungsi vektor, yang
+% menghasilkan rata-rata aritmetika dan rata-rata geometri.
+% 
+% latex: (a_{n+1},b_{n+1}) = \left( \frac{a_n+b_n}{2}, \sqrt{a_nb_n} \right)
+% 
+% Iterasi ke-n disimpan pada vektor kolom x[n].
+>function g(x) := [(x[1]+x[2])/2;sqrt(x[1]*x[2])]
+% Iterasi dengan menggunakan fungsi tersebut akan konvergen ke rata-rata aritmetika dan
+% geometri dari nilai-nilai awal. 
+>iterate("g",[1;5])
+      2.60401 
+      2.60401 
+% Hasil tersebut konvergen agak cepat, seperti kita cek sebagai berikut.
+>iterate("g",[1;5],4)
+            1             3       2.61803       2.60403       2.60401 
+            5       2.23607       2.59002       2.60399       2.60401 
+% Iterasi pada interval dapat dilakukan dan stabil, namun tidak menunjukkan bahwa limitnya
+% pada batas-batas yang dihitung.
+>iterate("g",[~1~;~5~],4)
+Interval 2 x 5 matrix
+
+~0.999999999999999778,1.00000000000000022~     ...
+~4.99999999999999911,5.00000000000000089~     ...
+% Iterasi berikut konvergen sangat lambat.
+% 
+% latex: x_{n+1} = \sqrt{x_n}.
+>iterate("sqrt(x)",2,10)
+[2,  1.41421,  1.18921,  1.09051,  1.04427,  1.0219,  1.01089,
+1.00543,  1.00271,  1.00135,  1.00068]
+% Kekonvergenan iterasi tersebut dapat dipercepatdengan percepatan Steffenson:
+>steffenson("sqrt(x)",2,10)
+[1.04888,  1.00028,  1,  1]
+% 
+% * Iterasi menggunakan Loop yang ditulis Langsung
+% 
+% Berikut adalah beberapa contoh penggunaan loop untuk melakukan iterasi yang ditulis langsung
+% pada baris perintah.
+>x=2; repeat x=(x+2/x)/2; until x^2~=2; end; x,
+1.41421356237
+% Penggabungan matriks menggunakan tanda "|" dapat digunakan untuk menyimpan semua hasil
+% iterasi.
+>v=[1]; for i=2 to 8; v=v|(v[i-1]*i); end; v,
+[1,  2,  6,  24,  120,  720,  5040,  40320]
+% hasil iterasi juga dapat disimpan pada vektor yang sudah ada.
+>v=ones(1,100); for i=2 to cols(v); v[i]=v[i-1]*i; end; ...
+>plot2d(v,logplot=1); textbox(latex(&log(n)),x=0.5):
+ %image% Tugas6AplikomElva25030630010-119.png
+>A =[0.5,0.2;0.7,0.1]; b=[2;2]; ...
+>x=[1;1]; repeat xnew=A.x-b; until all(xnew~=x); x=xnew; end; ...
+>x,
+     -7.09677 
+     -7.74194 
+>//
+% 
+% * Iterasi di dalam Fungsi
+% 
+% Fungsi atau program juga dapat menggunakan iterasi dan dapat digunakan untuk melakukan iterasi. Berikut adalah beberapa contoh
+% iterasi di dalam fungsi.
+% 
+% Contoh berikut adalah suatu fungsi untuk menghitung berapa lama suatu iterasi konvergen. Nilai fungsi tersebut adalah hasil akhir
+% iterasi dan banyak iterasi sampai konvergen.
+>function map hiter(f$,x0) ...
+$x=x0;
+$maxiter=0;
+$repeat
+$  xnew=f$(x);
+$  maxiter=maxiter+1;
+$  until xnew~=x;
+$  x=xnew;
+$end;
+$return maxiter;
+$endfunction
+% Misalnya, berikut adalah iterasi untuk mendapatkan hampiran akar kuadrat 2, cukup cepat,
+% konvergen pada iterasi ke-5, jika dimulai dari hampiran awal 2.
+>hiter("(x+2/x)/2",2)
+5
+% Karena fungsinya didefinisikan menggunakan "map". maka nilai awalnya dapat berupa vektor.
+>x=1.5:0.1:10; hasil=hiter("(x+2/x)/2",x); ...
+>  plot2d(x,hasil):
+ %image% Tugas6AplikomElva25030630010-120.png
+% Dari gambar di atas terlihat bahwa kekonvergenan iterasinya semakin lambat, untuk nilai awal
+% semakin besar, namun penambahnnya tidak kontinu. Kita dapat menemukan kapan maksimum
+% iterasinya bertambah.
+>hasil[1:10]
+[4,  5,  5,  5,  5,  5,  6,  6,  6,  6]
+>x[nonzeros(differences(hasil))]
+[1.5,  2,  3.4,  6.6]
+% maksimum iterasi sampai konvergen meningkat pada saat nilai awalnya 1.5, 2, 3.4, dan 6.6.
+% 
+% Contoh berikutnya adalah metode Newton pada polinomial kompleks berderajat 3.
+>p &= x^3-1; newton &= x-p/diff(p,x); $newton
+Maxima said:
+diff: second argument must be a variable; found r*(t-sin(t))
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+p &= x^3-1; newton &= x-p/diff(p,x); $newton ...
+                                   ^
+% Selanjutnya didefinisikan fungsi untuk melakukan iterasi (aslinya 10 kali).
+>function iterasi(f$,x,n=10) ...
+$loop 1 to n; x=f$(x); end;
+$return x;
+$endfunction
+% Kita mulai dengan menentukan titik-titik grid pada bidang kompleksnya.
+>r=1.5; x=linspace(-r,r,501); Z=x+I*x'; W=iterasi(newton,Z);
+Function newton needs at least 3 arguments!
+Use: newton (f$: call, df$: call, x: scalar complex {, y: number, eps: none}) 
+Error in:
+...  x=linspace(-r,r,501); Z=x+I*x'; W=iterasi(newton,Z); ...
+                                                     ^
+% Berikut adalah akar-akar polinomial di atas.
+>z=&solve(p)()
+Maxima said:
+solve: more unknowns than equations.
+Unknowns given :  
+[t,r]
+Equations given:  
+[r^3*(t-sin(t))^3-1]
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+z=&solve(p)() ...
+           ^
+% Untuk menggambar hasil iterasinya, dihitung jarak dari hasil iterasi ke-10 ke masing-masing
+% akar, kemudian digunakan untuk menghitung warna yang akan digambar, yang menunjukkan limit
+% untuk masing-masing nilai awal. 
+% 
+% Fungsi plotrgb() menggunakan jendela gambar terkini untuk menggambar warna RGB sebagai
+% matriks.
+>C=rgb(max(abs(W-z[1]),1),max(abs(W-z[2]),1),max(abs(W-z[3]),1)); ...
+>  plot2d(none,-r,r,-r,r); plotrgb(C):
+Variable W not found!
+Error in:
+C=rgb(max(abs(W-z[1]),1),max(abs(W-z[2]),1),max(abs(W-z[3]),1) ...
+                    ^
+% 
+% * Iterasi Simbolik
+% 
+% Seperti sudah dibahas sebelumnya, untuk menghasilkan barisan ekspresi simbolik dengan Maxima
+% dapat digunakan fungsi makelist().
+>&powerdisp:true // untuk menampilkan deret pangkat mulai dari suku berpangkat terkecil
+
+                                 true
+
+>deret &= makelist(taylor(exp(x),x,0,k),k,1,3); $deret // barisan deret Taylor untuk e^x
+Maxima said:
+taylor: r*(t-sin(t)) cannot be a variable.
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+deret &= makelist(taylor(exp(x),x,0,k),k,1,3); $deret // baris ...
+                                             ^
+% Untuk mengubah barisan deret tersebut menjadi vektor string di EMT digunakan fungsi
+% mxm2str(). Selanjutnya, vektor string/ekspresi hasilnya dapat digambar seperti menggambar
+% vektor eskpresi pada EMT.
+>plot2d("exp(x)",0,3); // plot fungsi aslinya, e^x
+>plot2d(mxm2str("deret"),>add,color=4:6): // plot ketiga deret taylor hampiran fungsi tersebut
+Maxima said:
+length: argument cannot be a symbol; found deret
+ -- an error. To debug this try: debugmode(true);
+
+mxmeval:
+    return evaluate(mxm(s));
+Try "trace errors" to inspect local variables after errors.
+mxm2str:
+    n=mxmeval("length(VVV)");
+% Selain cara di atas dapat juga dengan cara menggunakan indeks pada vektor/list yang
+% dihasilkan.
+>$deret[3]
+ %image% Tugas6AplikomElva25030630010-121.png
+% // latex: {\it deret}_{3}
+>plot2d(["exp(x)",&deret[1],&deret[2],&deret[3]],0,3,color=1:4):
+deret is not a variable!
+Error in expression: deret[1]
+ %ploteval:
+    y0=f$(x[1],args());
+Try "trace errors" to inspect local variables after errors.
+plot2d:
+    u=u_(%ploteval(xx[#],t;args()));
+>$sum(sin(k*x)/k,k,1,5)
+ %image% Tugas6AplikomElva25030630010-122.png
+% // latex: \sin \left(r\,\left(t-\sin t\right)\right)+\frac{\sin \left(2\,r\,  \left(t-\sin t\right)\right)}{2}+\frac{\sin \left(3\,r\,\left(t-  \sin t\right)\right)}{3}+\frac{\sin \left(4\,r\,\left(t-\sin t  \right)\right)}{4}+\frac{\sin \left(5\,r\,\left(t-\sin t\right)  \right)}{5}
+>&kill(x,r,t)
+
+                                 done
+
+>$sum(sin(k*x)/k,k,1,5)
+ %image% Tugas6AplikomElva25030630010-123.png
+% // latex: \sin x+\frac{\sin \left(2\,x\right)}{2}+\frac{\sin \left(3\,x  \right)}{3}+\frac{\sin \left(4\,x\right)}{4}+\frac{\sin \left(5\,x  \right)}{5}
+>plot2d(&sum(sin((2*k+1)*x)/(2*k+1),k,0,20),0,2pi):
+ %image% Tugas6AplikomElva25030630010-124.png
+% Berikut adalah cara menggambar kurva
+% 
+% latex: y=\sin(x) + \dfrac{\sin 3x}{3} + \dfrac{\sin 5x}{5} + \ldots.
+>
+% Hal serupa juga dapat dilakukan dengan menggunakan matriks, misalkan kita akan menggambar
+% kurva
+% 
+% latex: y = \sum_{k=1}^{100} \dfrac{\sin(kx)}{k},\quad 0\le x\le 2\pi.
+% 
+>x=linspace(0,2pi,1000); k=1:100; y=sum(sin(k*x')/k)'; plot2d(x,y):
+ %image% Tugas6AplikomElva25030630010-125.png
+% 
+% * Tabel Fungsi
+% 
+% Terdapat cara menarik untuk menghasilkan barisan dengan ekspresi Maxima. Perintah
+% mxmtable() berguna untuk menampilkan dan menggambar barisan dan menghasilkan barisan sebagai
+% vektor kolom. 
+% 
+% Sebagai contoh berikut adalah barisan turunan ke-n x^x di x=1.
+>mxmtable("diffat(x^x,x=1,n)","n",1,8,frac=1);
+Maxima said:
+diff: second argument must be a variable; found r*(t-sin(t))
+#0: diffat(expr=r^(r*(t-sin(t)))*(t-sin(t))^(r*(t-sin(t))),x=[r*(t-sin(t)) = 1,1])
+ -- an error. To debug this try: debugmode(true);
+
+ %mxmevtable:
+    return mxm("@expr,@var=@value")();
+Try "trace errors" to inspect local variables after errors.
+mxmtable:
+    y[#,1]=%mxmevtable(expr,var,x[#]);
+>$'sum(k, k, 1, n) = factor(ev(sum(k, k, 1, n),simpsum=true)) // simpsum:menghitung deret secara simbolik
+ %image% Tugas6AplikomElva25030630010-126.png
+% // latex: \sum_{k=1}^{n}{k}=\frac{n\,\left(1+n\right)}{2}
+>$'sum(1/(3^k+k), k, 0, inf) = factor(ev(sum(1/(3^k+k), k, 0, inf),simpsum=true))
+ %image% Tugas6AplikomElva25030630010-127.png
+% // latex: \sum_{k=0}^{\infty }{\frac{1}{k+3^{k}}}=\sum_{k=0}^{\infty }{\frac{  1}{k+3^{k}}}
+% Di sini masih gagal, hasilnya tidak dihitung.
+>
+>$'sum(1/x^2, x, 1, inf)= ev(sum(1/x^2, x, 1, inf),simpsum=true) // ev: menghitung nilai ekspresi
+ %image% Tugas6AplikomElva25030630010-128.png
+% // latex: \sum_{x=1}^{\infty }{\frac{1}{x^2}}=\frac{\pi^2}{6}
+>$'sum((-1)^(k-1)/k, k, 1, inf) = factor(ev(sum((-1)^(x-1)/x, x, 1, inf),simpsum=true))
+ %image% Tugas6AplikomElva25030630010-129.png
+% // latex: \sum_{k=1}^{\infty }{\frac{\left(-1\right)^{-1+k}}{k}}=-\sum_{x=1  }^{\infty }{\frac{\left(-1\right)^{x}}{x}}
+% Di sini masih gagal, hasilnya tidak dihitung.
+>$'sum((-1)^k/(2*k-1), k, 1, inf) = factor(ev(sum((-1)^k/(2*k-1), k, 1, inf),simpsum=true))
+ %image% Tugas6AplikomElva25030630010-130.png
+% // latex: \sum_{k=1}^{\infty }{\frac{\left(-1\right)^{k}}{-1+2\,k}}=\sum_{k=1  }^{\infty }{\frac{\left(-1\right)^{k}}{-1+2\,k}}
+>$ev(sum(1/n!, n, 0, inf),simpsum=true)
+ %image% Tugas6AplikomElva25030630010-131.png
+% // latex: \sum_{n=0}^{\infty }{\frac{1}{n!}}
+% Di sini masih gagal, hasilnya tidak dihitung, harusnya hasilnya e.
+>&assume(abs(x)<1); $'sum(a*x^k, k, 0, inf)=ev(sum(a*x^k, k, 0, inf),simpsum=true), &forget(abs(x)<1);
+Answering "Is -1+abs(-r*t+r*sin(t)) positive, negative or zero?" with "positive"
+Maxima said:
+sum: sum is divergent.
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+... k, 0, inf)=ev(sum(a*x^k, k, 0, inf),simpsum=true), &forget(abs ...
+                                                     ^
+% Deret geometri tak hingga, dengan asumsi rasional antara -1 dan 1.
+>$'sum(x^k/k!,k,0,inf)=ev(sum(x^k/k!,k,0,inf),simpsum=true)
+ %image% Tugas6AplikomElva25030630010-132.png
+% // latex: \sum_{k=0}^{\infty }{\frac{r^{k}\,\left(t-\sin t\right)^{k}}{k!}}=  \sum_{k=0}^{\infty }{\frac{r^{k}\,\left(t-\sin t\right)^{k}}{k!}}
+>$limit(sum(x^k/k!,k,0,n),n,inf)
+ %image% Tugas6AplikomElva25030630010-133.png
+% // latex: \lim_{n\rightarrow \infty }{\sum_{k=0}^{n}{\frac{r^{k}\,\left(t-  \sin t\right)^{k}}{k!}}}
+>function d(n) &= sum(1/(k^2-k),k,2,n); $'d(n)=d(n)
+ %image% Tugas6AplikomElva25030630010-134.png
+% // latex: d\left(n\right)=\sum_{k=2}^{n}{\frac{1}{-k+k^2}}
+>$d(10)=ev(d(10),simpsum=true)
+ %image% Tugas6AplikomElva25030630010-135.png
+% // latex: \sum_{k=2}^{10}{\frac{1}{-k+k^2}}=\frac{9}{10}
+>$d(100)=ev(d(100),simpsum=true)
+ %image% Tugas6AplikomElva25030630010-136.png
+% // latex: \sum_{k=2}^{100}{\frac{1}{-k+k^2}}=\frac{99}{100}
+>
+
+                                 done
+
+>
+ %image% Tugas6AplikomElva25030630010-137.png
+% // latex: e^{x}=1+x+\frac{x^2}{2}+\frac{x^3}{6}+\frac{x^4}{24}+\frac{x^5}{120  }+\frac{x^6}{720}+\frac{x^7}{5040}+\frac{x^8}{40320}+\frac{x^9}{  362880}+\frac{x^{10}}{3628800}
+>
+ %image% Tugas6AplikomElva25030630010-138.png
+% // latex: \log x=-1-\frac{\left(-1+x\right)^2}{2}+\frac{\left(-1+x\right)^3}{  3}-\frac{\left(-1+x\right)^4}{4}+\frac{\left(-1+x\right)^5}{5}-  \frac{\left(-1+x\right)^6}{6}+\frac{\left(-1+x\right)^7}{7}-\frac{  \left(-1+x\right)^8}{8}+\frac{\left(-1+x\right)^9}{9}-\frac{\left(-1  +x\right)^{10}}{10}+x
+>
+% 
+% * Deret Taylor
+% 
+% Deret Taylor suatu fungsi f yang diferensiabel sampai tak hingga di sekitar x=a adalah:
+% 
+% latex: f(x) = \sum_{k=0}^\infty \frac{(x-a)^k f^{(k)}(a)}{k!}.
+>
+>
+>$'log(x)=taylor(log(x),x,1,10)// deret log(x) di sekitar x=1
+ %image% Tugas6AplikomElva25030630010-139.png
+% // latex: \log x=-1-\frac{\left(-1+x\right)^2}{2}+\frac{\left(-1+x\right)^3}{  3}-\frac{\left(-1+x\right)^4}{4}+\frac{\left(-1+x\right)^5}{5}-  \frac{\left(-1+x\right)^6}{6}+\frac{\left(-1+x\right)^7}{7}-\frac{  \left(-1+x\right)^8}{8}+\frac{\left(-1+x\right)^9}{9}-\frac{\left(-1  +x\right)^{10}}{10}+x
+>&kill(x,r,t)
+
+                                 done
+
+>$'e^x =taylor(exp(x),x,0,10)
+ %image% Tugas6AplikomElva25030630010-140.png
+% // latex: e^{x}=1+x+\frac{x^2}{2}+\frac{x^3}{6}+\frac{x^4}{24}+\frac{x^5}{120  }+\frac{x^6}{720}+\frac{x^7}{5040}+\frac{x^8}{40320}+\frac{x^9}{  362880}+\frac{x^{10}}{3628800}
+>$'log(x)=taylor(log(x),x,1,10)
+ %image% Tugas6AplikomElva25030630010-141.png
+% // latex: \log x=-1-\frac{\left(-1+x\right)^2}{2}+\frac{\left(-1+x\right)^3}{  3}-\frac{\left(-1+x\right)^4}{4}+\frac{\left(-1+x\right)^5}{5}-  \frac{\left(-1+x\right)^6}{6}+\frac{\left(-1+x\right)^7}{7}-\frac{  \left(-1+x\right)^8}{8}+\frac{\left(-1+x\right)^9}{9}-\frac{\left(-1  +x\right)^{10}}{10}+x
+>ps &= taylor(sin(x),x,0,5); $ps, float(ps with x=0.5), sin(0.5)
+ %image% Tugas6AplikomElva25030630010-142.png
+% // latex: x-\frac{x^3}{6}+\frac{x^5}{120}
+Closing bracket missing in function call!
+Error in:
+ps &= taylor(sin(x),x,0,5); $ps, float(ps with x=0.5), sin(0.5 ...
+                                          ^
+>
+>
+
+                                 done
+
+>
+ %image% Tugas6AplikomElva25030630010-143.png
+% // latex: x-\frac{x^3}{6}+\frac{x^5}{120}
+Closing bracket missing in function call!
+Error in:
+psin &= taylor(sin(x),x,0,5); $psin, float(psin with x=0.5), s ...
+                                                ^
+>&kill(x,r,t)
+
+                                 done
+
+>psin &= taylor(sin(x),x,0,5); $psin, float(psin with x=0.5), sin(0.5)
+ %image% Tugas6AplikomElva25030630010-144.png
+% // latex: x-\frac{x^3}{6}+\frac{x^5}{120}
+Closing bracket missing in function call!
+Error in:
+psin &= taylor(sin(x),x,0,5); $psin, float(psin with x=0.5), s ...
+                                                ^
+% Contoh soal deret Taylor dari buku Kalkulus:
+% Tentukan polinomial Maclaurin derajat 5 untuk
+% 
+% latex: f(x) = \sin(x)
+% 
+% dan hampiran \sin(0.5).
+>
+% Penjelasan: Polinomial Taylor derajat 5 dari \sin(x) di x=0 adalah x - \frac{x^3}{6} + \frac{x^5}{120}, yang pada x=0.5 menghasilkan hampiran \approx 0.4794255.
+>
+>
+>
+>
+>
+>
+>
+>
+>
