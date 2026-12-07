@@ -1,4 +1,5 @@
-Tugas Akhir Aplikasi KOmputer
+Tugas Akhir Aplikasi Komputer
+
 Kumpulan berkas dan tugas mata kuliah Aplikasi Komputer.
 - [Tugas 1](Tugas1-/)
 - [Tugas 2](Tugas2-/)
