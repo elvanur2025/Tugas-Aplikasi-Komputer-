@@ -9,4 +9,4 @@ Kumpulan berkas dan tugas mata kuliah Aplikasi Komputer.
 - [Tugas 6](Tugas6-/)
 - [Tugas 7](Tugas7-/)
 - [Tugas 8](Tugas8-/)
-- [Images] (Images-/)
+- [Gambar](Images-/)
