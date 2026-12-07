@@ -10,3 +10,4 @@ Kumpulan berkas dan tugas mata kuliah Aplikasi Komputer.
 - [Tugas 7](Tugas7-/)
 - [Tugas 8](Tugas8-/)
 - [Folder Gambar (Images-)](Images-/)
+- [Buka Daftar Seluruh Gambar di GitHub](https://github.com/elvanur2025/Tugas-Aplikasi-Komputer-/tree/main/Images-)
