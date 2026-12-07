@@ -2,6 +2,6 @@
 
 Daftar berkas pada Tugas 3:
 
-- [Dokumen PDF](NamaFileTugas3.pdf)
-- [Berkas .en](NamaFileTugas3.en)
-- [Kode LaTeX (.tex)](NamaFileTugas3.tex)
+- [Dokumen PDF](Tugas3AplikomElva25030630010)
+- [Berkas .en](Tugas3AplikomElva25030630010.en)
+- [Kode LaTeX (.tex)](Tugas3AplikomElva25030630010.tex)
